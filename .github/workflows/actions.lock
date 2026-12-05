@@ -23,7 +23,7 @@ workflows:
         - 'anthropics/claude-code-action@f3b070c88125d33dbae5653df5f143101d4ea9dc'
     '.github/workflows/delivery.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-        - 'aws-actions/amazon-ecr-login@03f1aad4c6c7ffd436567f42f9384779290529bd'
+        - 'aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783'
         - 'aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd'
         - 'docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc'
         - 'docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069'
@@ -56,9 +56,9 @@ dependencies:
         repo_id: 986421638
         uses:
             - 'oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6'
-    'aws-actions/amazon-ecr-login@03f1aad4c6c7ffd436567f42f9384779290529bd':
-        ref: 'v2.1.7'
-        commit: 'sha1-03f1aad4c6c7ffd436567f42f9384779290529bd'
+    'aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783':
+        ref: 'v2.2.0'
+        commit: 'sha1-7290e214a610b32bc0eef81748948b6d466a8783'
         owner_id: 57468012
         repo_id: 220389860
     'aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd':
