@@ -52,7 +52,7 @@
     "msw": "3.0.10",
     "next-compat": "npm:@next/eslint-plugin-next@16.5.1",
     "next-sitemap": "4.2.3",
-    "oxlint": "1.96.0",
+    "oxlint": "1.97.0",
     "patch-package": "8.0.1",
     "postcss": "8.5.34",
     "postcss-loader": "8.2.2",
