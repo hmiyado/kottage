@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>kottage リデザイン モック</title>
+    <!--
+      デザイン提案（design-proposal.md）の配色とレイアウトを確かめるための静的モック。
+      外部依存はない。ライトとダークを左右に並べて表示する。
+      実装コードではないので、クラス名やマークアップはそのまま流用しない。
+    -->
+    <style>
+      .theme-light {
+        --kt-bg: #f1f5fe;
+        --kt-surface: #ffffff;
+        --kt-surface-muted: #f1f5fe;
+        --kt-border: #dfe8fe;
+        --kt-border-strong: #778bbe;
+        --kt-text: #0a1332;
+        --kt-text-muted: #46588d;
+        --kt-text-disabled: #9fb0dd;
+        --kt-link: #3a4b7c;
+        --kt-link-visited: #5669a0;
+        --kt-brand: #3a4b7c;
+        --kt-on-brand: #ffffff;
+        --kt-accent: #eedd77;
+        --kt-accent-hover: #d7c660;
+        --kt-on-accent: #0a1332;
+        --kt-focus: #3a4b7c;
+        --kt-danger: #b42318;
+        --kt-shadow:
+          0 1px 2px rgb(10 19 50 / 0.06), 0 1px 3px rgb(10 19 50 / 0.04);
+      }
+      .theme-dark {
+        --kt-bg: #0a1332;
+        --kt-surface: #152146;
+        --kt-surface-muted: #24325e;
+        --kt-border: #24325e;
+        --kt-border-strong: #778bbe;
+        --kt-text: #f1f5fe;
+        --kt-text-muted: #9fb0dd;
+        --kt-text-disabled: #5669a0;
+        --kt-link: #eedd77;
+        --kt-link-visited: #bcac4c;
+        --kt-brand: #24325e;
+        --kt-on-brand: #f1f5fe;
+        --kt-accent: #eedd77;
+        --kt-accent-hover: #d7c660;
+        --kt-on-accent: #0a1332;
+        --kt-focus: #eedd77;
+        --kt-danger: #f97066;
+        --kt-shadow: none;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(720px, 1fr));
+        font-family:
+          system-ui,
+          -apple-system,
+          "Hiragino Sans",
+          "Hiragino Kaku Gothic ProN",
+          "Noto Sans JP",
+          "Yu Gothic UI",
+          "Meiryo",
+          sans-serif;
+      }
+      .theme {
+        background: var(--kt-bg);
+        color: var(--kt-text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .mode-label {
+        font-size: 0.75rem;
+        padding: 0.25rem 1rem;
+        background: var(--kt-surface-muted);
+        color: var(--kt-text-muted);
+      }
+
+      /* header */
+      header {
+        background: var(--kt-brand);
+        color: var(--kt-on-brand);
+        border-bottom: 3px solid var(--kt-accent);
+      }
+      .bar {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+        height: 4rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .site-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: inherit;
+        text-decoration: none;
+      }
+      .site-title::before {
+        content: "";
+        width: 0.625rem;
+        height: 0.625rem;
+        border-radius: 9999px;
+        background: var(--kt-accent);
+      }
+      nav.global a {
+        color: var(--kt-on-brand);
+        text-decoration: none;
+        font-size: 0.875rem;
+        margin-left: 1.25rem;
+      }
+      nav.global a:hover {
+        color: var(--kt-accent);
+      }
+
+      /* layout */
+      .container {
+        flex: 1;
+        width: 100%;
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 1.5rem;
+        display: grid;
+        grid-template-columns: minmax(0, 42rem) 16rem;
+        gap: 1.5rem;
+        justify-content: center;
+        align-items: start;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+      .card {
+        background: var(--kt-surface);
+        border: 1px solid var(--kt-border);
+        border-radius: 0.75rem;
+        box-shadow: var(--kt-shadow);
+        padding: 2rem;
+      }
+      aside {
+        position: sticky;
+        top: 1.5rem;
+      }
+
+      /* entry */
+      .date {
+        font-size: 0.8125rem;
+        color: var(--kt-text-muted);
+      }
+      .entry-title {
+        font-size: 1.875rem;
+        line-height: 1.4;
+        font-weight: 700;
+        margin: 0.25rem 0 1rem;
+      }
+      .entry-title a {
+        color: var(--kt-text);
+        text-decoration: none;
+      }
+      .entry-title a:hover {
+        color: var(--kt-link);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+      .body {
+        font-size: 1.0625rem;
+        line-height: 1.85;
+        letter-spacing: 0.02em;
+      }
+      .body p {
+        margin: 0 0 1.25em;
+      }
+      .body h2 {
+        font-size: 1.375rem;
+        line-height: 1.5;
+        margin: 2em 0 0.75em;
+        padding-left: 0.75rem;
+        border-left: 4px solid var(--kt-accent);
+      }
+      .body a {
+        color: var(--kt-link);
+        text-underline-offset: 0.2em;
+      }
+      .body a.visited {
+        color: var(--kt-link-visited);
+      }
+      .body code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.9em;
+        background: var(--kt-surface-muted);
+        border-radius: 0.375rem;
+        padding: 0.1em 0.4em;
+      }
+      .body blockquote {
+        margin: 0 0 1.25em;
+        padding-left: 1rem;
+        border-left: 3px solid var(--kt-border-strong);
+        color: var(--kt-text-muted);
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8125rem;
+        color: var(--kt-text-muted);
+        border-top: 1px solid var(--kt-border);
+        padding-top: 1rem;
+        margin-top: 1.5rem;
+      }
+      .meta a {
+        color: var(--kt-link);
+      }
+
+      /* buttons */
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.5rem;
+      }
+      .btn {
+        height: 2.5rem;
+        padding: 0 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        cursor: pointer;
+        border: 1px solid var(--kt-border-strong);
+        background: var(--kt-surface);
+        color: var(--kt-link);
+        transition:
+          background-color 150ms,
+          color 150ms;
+      }
+      .btn:focus-visible {
+        outline: 2px solid var(--kt-focus);
+        outline-offset: 2px;
+      }
+      .btn-primary {
+        background: var(--kt-accent);
+        border-color: var(--kt-accent);
+        color: var(--kt-on-accent);
+      }
+      .btn-primary:hover {
+        background: var(--kt-accent-hover);
+        border-color: var(--kt-accent-hover);
+      }
+      .btn-danger {
+        border-color: var(--kt-danger);
+        color: var(--kt-danger);
+      }
+      .btn:disabled {
+        color: var(--kt-text-disabled);
+        border-color: var(--kt-border);
+        background: var(--kt-surface);
+        cursor: not-allowed;
+      }
+
+      /* form */
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        margin-bottom: 1rem;
+      }
+      .field label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+      }
+      .field input,
+      .field textarea {
+        font: inherit;
+        color: var(--kt-text);
+        background: var(--kt-surface);
+        border: 1px solid var(--kt-border-strong);
+        border-radius: 0.5rem;
+        padding: 0.5rem 0.75rem;
+      }
+      .field input:focus-visible,
+      .field textarea:focus-visible,
+      .field input.is-focused {
+        outline: 2px solid var(--kt-focus);
+        outline-offset: 1px;
+      }
+
+      /* pagination */
+      .pager {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+      .pager a,
+      .pager span {
+        min-width: 2.5rem;
+        height: 2.5rem;
+        padding: 0 0.875rem;
+        border-radius: 9999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem;
+        white-space: nowrap;
+        text-decoration: none;
+        color: var(--kt-link);
+        background: var(--kt-surface);
+        border: 1px solid var(--kt-border);
+      }
+      .pager .current {
+        background: var(--kt-accent);
+        border-color: var(--kt-accent);
+        color: var(--kt-on-accent);
+        font-weight: 700;
+      }
+      .pager .disabled {
+        color: var(--kt-text-disabled);
+      }
+
+      /* side menu */
+      .profile {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+      }
+      .avatar {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 9999px;
+      }
+      .handle {
+        font-weight: 700;
+      }
+      .desc {
+        font-size: 0.8125rem;
+        color: var(--kt-text-muted);
+      }
+      .services {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--kt-border);
+      }
+      .services span {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.5rem;
+        background: var(--kt-surface-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.6875rem;
+        color: var(--kt-text-muted);
+      }
+
+      footer {
+        background: var(--kt-brand);
+        color: var(--kt-on-brand);
+      }
+      footer .bar {
+        height: auto;
+        padding-top: 1.5rem;
+        padding-bottom: 1.5rem;
+        font-size: 0.875rem;
+        justify-content: flex-start;
+        gap: 1.5rem;
+      }
+      footer a {
+        color: var(--kt-accent);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .btn {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <template id="page">
+      <header>
+        <div class="bar">
+          <a class="site-title" href="#">miyado.dev</a>
+          <nav class="global">
+            <a href="#">Contact</a>
+            <a href="#">Feed</a>
+          </nav>
+        </div>
+      </header>
+      <div class="container">
+        <main>
+          <div class="toolbar">
+            <button class="btn btn-primary">作成する</button>
+          </div>
+          <article class="card">
+            <div class="date">2026-12-24 21:30</div>
+            <h2 class="entry-title">
+              <a href="#">年末にブログの見た目を考える</a>
+            </h2>
+            <div class="body">
+              <p>
+                しばらく手を入れていなかったブログの見た目を、紺と黄のブランドカラーを残したまま整えることにした。<a
+                  href="#"
+                  >提案ドキュメント</a
+                >と<a class="visited" href="#">前回の記事</a>も参照。
+              </p>
+              <h2>やりたいこと</h2>
+              <p>
+                本文の行幅を絞り、行間を広げる。設定は
+                <code>globals.css</code> の CSS 変数にまとめる。
+              </p>
+              <blockquote>
+                黄色は白い背景の上では読めないので、アクセントに使う。
+              </blockquote>
+            </div>
+            <div class="meta">
+              <span>miyado</span>
+              <a href="#">コメント 3</a>
+            </div>
+          </article>
+          <section class="card">
+            <div class="field">
+              <label>名前</label>
+              <input class="is-focused" value="フォーカス中の入力欄" />
+            </div>
+            <div class="field">
+              <label>本文</label>
+              <textarea rows="2"></textarea>
+            </div>
+            <div class="toolbar">
+              <button class="btn btn-danger">削除する</button>
+              <button class="btn">キャンセル</button>
+              <button class="btn" disabled>無効</button>
+              <button class="btn btn-primary">送信する</button>
+            </div>
+          </section>
+          <nav class="pager">
+            <span class="disabled">最新</span>
+            <span class="disabled">前へ</span>
+            <span class="current">1</span>
+            <a href="#">次へ</a>
+            <a href="#">最後</a>
+          </nav>
+        </main>
+        <aside class="card">
+          <div class="profile">
+            <img
+              class="avatar"
+              src="../../../frontend/public/components/pieces/avatar/miyado_icon.svg"
+              alt="avatar"
+            />
+            <div>
+              <div class="handle">miyado20th</div>
+              <div class="desc">アノマロカリス</div>
+            </div>
+          </div>
+          <div class="services">
+            <span>GH</span><span>Qi</span><span>X</span><span>RSS</span>
+          </div>
+        </aside>
+      </div>
+      <footer>
+        <div class="bar">
+          <span>(C) 2022 miyado</span>
+          <a href="#">contact</a>
+        </div>
+      </footer>
+    </template>
+
+    <div class="theme theme-light">
+      <div class="mode-label">ライト</div>
+    </div>
+    <div class="theme theme-dark">
+      <div class="mode-label">ダーク</div>
+    </div>
+
+    <script>
+      const tpl = document.getElementById("page");
+      document.querySelectorAll(".theme").forEach((el) => {
+        el.appendChild(tpl.content.cloneNode(true));
+      });
+    </script>
+  </body>
+</html>
