@@ -5,8 +5,8 @@ import Link from 'next/link'
 import { Constants } from '../../../../../util/constants'
 
 const styles = {
-  container: ['flex flex-col flex-wrap'].join(' '),
-  buttonContainer: ['flex flex-row justify-between'].join(' '),
+  container: ['flex flex-col gap-y-[14px]'].join(' '),
+  buttonContainer: ['flex flex-wrap gap-[10px]'].join(' '),
   oauthGoogleLink: [
     'oauth-google-link',
     "bg-[url('/components/sidemenu/signinform/google_signin_buttons/btn_google_signin_light_normal_web.png')]",
@@ -33,15 +33,13 @@ export default function SignInForm({
     <div className={styles.container}>
       <TextField
         label="ID"
-        assistiveText={null}
         value={id}
         onChange={(e) => {
           setId(e.target.value)
         }}
       />
       <TextField
-        label="Password"
-        assistiveText={null}
+        label="パスワード"
         type="password"
         value={password}
         onChange={(e) => {
@@ -51,17 +49,19 @@ export default function SignInForm({
       <Link
         href={`${Constants.backendUrl}/oauth/google/authorize`}
         className={styles.oauthGoogleLink}
+        aria-label="Google でログイン"
       ></Link>
       <div className={styles.buttonContainer}>
         <Button
-          text="SIGN IN"
+          text="ログイン"
+          variant="primary"
           disabled={id === '' || password === ''}
           onClick={() => {
             onSignInClicked(id, password)
           }}
         />
         <Button
-          text="SIGN UP"
+          text="新規登録"
           disabled={id === '' || password === ''}
           onClick={() => {
             onSignUpClicked(id, password)

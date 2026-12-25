@@ -39,7 +39,7 @@ export default function Entries({
       <ContentRow>
         {user !== null && (
           <div className={styles.deleteButtonContainer}>
-            <Button text="削除する" onClick={handleDelete} />
+            <Button text="削除する" variant="danger" onClick={handleDelete} />
           </div>
         )}
         <section className={styles.comments}>

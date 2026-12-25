@@ -8,12 +8,7 @@ import ErrorBoundary from '../../errorboundary/errorboundary'
 import CommentLoading from '../commentloading/commentloading'
 
 const styles = {
-  container: [
-    'flex flex-col',
-    'pt-1.0',
-    'divide-y-1 divide-light-surface-overlay-border dark:divide-dark-surface-overlay-border',
-  ].join(' '),
-  formContainer: ['py-1.0'].join(' '),
+  formContainer: ['border-t-1 border-border pt-[14px]'].join(' '),
 }
 
 export default function CommentList({
@@ -36,7 +31,7 @@ export default function CommentList({
   items.sort((a, b) => a.id - b.id)
 
   return (
-    <div className={styles.container}>
+    <div>
       {items
         .map((comment) => convertCommentToProps(comment))
         .map((comment, index) => {

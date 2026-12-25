@@ -40,7 +40,7 @@ export default class ErrorBoundary extends React.Component<
     const fallback = this.props.fallback
     const defaultComponent = (
       <div>
-        <h1>エラーが発生しました。</h1>
+        <p>エラーが発生しました。</p>
         <Button text="OK" onClick={resetError}></Button>
       </div>
     )

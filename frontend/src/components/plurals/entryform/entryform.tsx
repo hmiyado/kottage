@@ -8,13 +8,8 @@ import TextField from '../../pieces/textfield/textfiled'
 export const isEmptyOrBlank = (str: string) => str.match(/^\s*$/) !== null
 
 const styles = {
-  container: ['flex flex-wrap flex-col space-y-0.5'].join(' '),
-  footer: ['flex flex-row flex-wrap justify-between'].join(' '),
-  previewArea: [
-    'bg-background-light-surface-overlay dark:bg-background-dark-surface-overlay',
-    'rounded-t',
-    'px-1.0',
-  ].join(' '),
+  container: ['flex flex-col gap-y-[14px]'].join(' '),
+  footer: ['flex flex-wrap gap-[10px]'].join(' '),
 }
 
 type EditMode =
@@ -47,7 +42,6 @@ export default function EntryForm({
       <>
         <TextField
           label="タイトル"
-          assistiveText={null}
           value={title}
           onChange={(e) => {
             const newTitle = e.target.value
@@ -67,7 +61,7 @@ export default function EntryForm({
   }
   const previewEntry = () => {
     return (
-      <div className={styles.previewArea}>
+      <div>
         <Sentence title={title}>{body}</Sentence>
       </div>
     )
@@ -77,6 +71,7 @@ export default function EntryForm({
     <div className={styles.container}>
       <SegmentedButton<EditMode>
         name={'editMode'}
+        label={'表示の切り替え'}
         segments={[
           { id: 'edit', label: '編集' },
           { id: 'preview', label: 'プレビュー' },
@@ -88,6 +83,7 @@ export default function EntryForm({
       <div className={styles.footer}>
         <Button
           text="投稿する"
+          variant="primary"
           onClick={() => onSubmit(title, body)}
           disabled={!submittable}
         />

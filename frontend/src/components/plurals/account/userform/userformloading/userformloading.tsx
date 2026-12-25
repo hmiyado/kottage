@@ -1,6 +1,6 @@
 const styles = {
   container: ['animate-pulse flex flex-col space-y-0.5'].join(' '),
-  content: ['bg-primary-100 h-2.0 rounded'].join(' '),
+  content: ['bg-surface-muted h-2.5 rounded'].join(' '),
 }
 
 export default function UserFormLoading(): React.JSX.Element {

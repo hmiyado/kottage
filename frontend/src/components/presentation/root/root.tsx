@@ -52,7 +52,11 @@ export default function Root({
       )
     } else {
       return (
-        <Button text="作成する" onClick={() => updateShowEntryForm(true)} />
+        <Button
+          text="作成する"
+          variant="primary"
+          onClick={() => updateShowEntryForm(true)}
+        />
       )
     }
   }
