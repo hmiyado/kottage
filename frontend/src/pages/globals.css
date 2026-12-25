@@ -2,6 +2,75 @@
 
 @config '../../tailwind.config.js';
 
+/* ダークで値が変わらないトークンは、ライトの定義をそのまま使う */
+:root {
+  --bg: #ffffff;
+  --band: #3a4b7c;
+  --on-band: #ffffff;
+  --heading: #3a4b7c;
+  --surface-muted: #f1f5fe;
+  --border: #dfe8fe;
+  --border-strong: #778bbe;
+  --text: #152146;
+  --text-muted: #46588d;
+  --text-disabled: #9fb0dd;
+  --link: #3a4b7c;
+  --link-visited: #5669a0;
+  --marker: #eedd77;
+  --accent: #eedd77;
+  --accent-hover: #d7c660;
+  --on-accent: #0a1332;
+  --focus: #3a4b7c;
+  --focus-on-band: #eedd77;
+  --danger: #b42318;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a1332;
+    --heading: #dfe8fe;
+    --surface-muted: #152146;
+    --border: #24325e;
+    --text: #f1f5fe;
+    --text-muted: #9fb0dd;
+    --text-disabled: #5669a0;
+    --link: #eedd77;
+    --link-visited: #bcac4c;
+    --marker: #3a4b7c;
+    --focus: #eedd77;
+    --danger: #f97066;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-band: var(--band);
+  --color-on-band: var(--on-band);
+  --color-heading: var(--heading);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-disabled: var(--text-disabled);
+  --color-link: var(--link);
+  --color-link-visited: var(--link-visited);
+  --color-marker: var(--marker);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-focus: var(--focus);
+  --color-focus-on-band: var(--focus-on-band);
+  --color-danger: var(--danger);
+
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, 'Hiragino Sans',
+    'Noto Sans JP', 'Yu Gothic UI', Meiryo, monospace;
+  --font-sans:
+    system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI',
+    Meiryo, sans-serif;
+}
+
 /*
   The default border color has changed to `currentColor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
