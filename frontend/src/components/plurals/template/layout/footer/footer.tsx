@@ -1,24 +1,45 @@
-import Link from 'next/link'
 import { Constants } from '../../../../../util/constants'
+import ContentRow from '../../contentrow/contentrow'
 
 const styles = {
-  container: [
-    'flex flex-row flex-wrap space-x-2.0 items-center',
-    'bg-primary-700 dark:bg-primary-900',
-    'h-2.0 lg:h-4.5 pl-2.5 lg:px-4.5',
+  footer: ['band'].join(' '),
+  container: ['w-full max-w-[1088px] mx-auto px-[20px] column:px-2.0'].join(
+    ' ',
+  ),
+  bar: [
+    'flex flex-wrap items-center content-center gap-x-[20px]',
+    'min-h-[4.5rem] text-button',
   ].join(' '),
-  text: ['text-body1 text-dark-on-surface dark:text-dark-on-surface'].join(' '),
-  link: ['text-body1 text-primary-200 dark:text-primary-200'].join(' '),
+  link: ['hover:underline'].join(' '),
 }
 
-export default function footer() {
-  return (
-    <footer className={styles.container}>
-      <div className={styles.text}>{Constants.copyright}</div>
+const services = [
+  { name: 'GitHub', url: 'https://github.com/hmiyado' },
+  { name: 'Qiita', url: 'https://qiita.com/hmiyado' },
+  { name: 'Twitter', url: 'https://twitter.com/miyado20th' },
+]
 
-      <Link href="/contact" className={styles.link}>
-        contact
-      </Link>
+export default function Footer() {
+  return (
+    <footer className={styles.footer}>
+      <div className={styles.container}>
+        <ContentRow>
+          <div className={styles.bar}>
+            <span>{Constants.copyright}</span>
+            {services.map(({ name, url }) => (
+              <a
+                key={name}
+                href={url}
+                target="_blank"
+                rel="noreferrer"
+                className={styles.link}
+              >
+                {name}
+              </a>
+            ))}
+          </div>
+        </ContentRow>
+      </div>
     </footer>
   )
 }

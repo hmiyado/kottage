@@ -5,13 +5,7 @@ import { Constants } from '../../../../util/constants'
 import Script from 'next/script'
 
 const styles = {
-  container: ['min-h-screen', 'flex flex-col flex-wrap'].join(' '),
-  main: [
-    'h-full w-full',
-    'px-1.0 lg:px-9.0',
-    'flex-1',
-    'bg-clip-content bg-light-surface dark:bg-dark-surface',
-  ].join(' '),
+  container: ['min-h-screen', 'flex flex-col'].join(' '),
 }
 
 // https://ogp.me/#types
@@ -41,7 +35,7 @@ const rootOgp: Partial<Record<OgpKey, string>> = {
   'og:locale': Constants.locale,
 }
 
-export default function Layout({ children }: { children: React.JSX.Element }) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Head>
@@ -84,7 +78,7 @@ export default function Layout({ children }: { children: React.JSX.Element }) {
       </Head>
       <div className={styles.container}>
         <Header />
-        <div className={styles.main}>{children}</div>
+        {children}
         <Footer />
         <Script id="link-switch-id" type="text/javascript">
           {'var vc_pid = "887831942";'}

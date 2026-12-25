@@ -3,22 +3,22 @@ import CommentList from '../../plurals/comment/commentlist/commentlist'
 import { Suspense, useContext } from 'react'
 import CommentLoading from '../../plurals/comment/commentloading/commentloading'
 import ErrorBoundary from '../../plurals/errorboundary/errorboundary'
+import ContentRow from '../../plurals/template/contentrow/contentrow'
 import Button from '../../pieces/button/button'
 import UserContext from '../../../context/user'
 import EntryRepository from '../../../repository/entry/entryRepository'
 
 const styles = {
-  entry: [
-    'border-b-1 border-light-surface-overlay-border dark:border-dark-surface-overlay-border',
-  ].join(' '),
-  deleteButtonContainer: ['mt-0.5'].join(' '),
-  commentListContainer: ['ml-2.0 lg:ml-4.5'].join(' '),
+  deleteButtonContainer: ['mb-[56px]'].join(' '),
+  comments: ['mb-[56px]'].join(' '),
 }
 
 export default function Entries({
   entry,
+  isLatest,
 }: {
   entry: EntryProps
+  isLatest?: boolean
 }): React.JSX.Element {
   const { user } = useContext(UserContext)
 
@@ -35,19 +35,22 @@ export default function Entries({
 
   return (
     <>
-      <EntryComponent props={{ ...entry, className: styles.entry }} />
-      {user !== null && (
-        <div className={styles.deleteButtonContainer}>
-          <Button text="削除する" onClick={handleDelete} />
-        </div>
-      )}
-      <div className={styles.commentListContainer}>
-        <ErrorBoundary>
-          <Suspense fallback={<CommentLoading />}>
-            <CommentList entrySerialNumber={entry.serialNumber} />
-          </Suspense>
-        </ErrorBoundary>
-      </div>
+      <EntryComponent props={entry} isLatest={isLatest} />
+      <ContentRow>
+        {user !== null && (
+          <div className={styles.deleteButtonContainer}>
+            <Button text="削除する" onClick={handleDelete} />
+          </div>
+        )}
+        <section className={styles.comments}>
+          <h3 className="sentence-section-title">コメント</h3>
+          <ErrorBoundary>
+            <Suspense fallback={<CommentLoading />}>
+              <CommentList entrySerialNumber={entry.serialNumber} />
+            </Suspense>
+          </ErrorBoundary>
+        </section>
+      </ContentRow>
     </>
   )
 }

@@ -8,7 +8,7 @@ import {
   EntryProps,
 } from '../../../components/plurals/entry/entry'
 import { Ogp } from '../../../components/plurals/template/layout/layout'
-import TwoColumn from '../../../components/plurals/template/twocolumn/twocolumn'
+import OneColumn from '../../../components/plurals/template/onecolumn/onecolumn'
 import Entries from '../../../components/presentation/entries/entries'
 import { GetStaticPaths } from 'next'
 import Head from 'next/head'
@@ -45,22 +45,28 @@ export async function getStaticProps({
 }: {
   params: { serialNumber: number }
 }) {
-  const entry = await EntryRepository.fetchEntry(params.serialNumber)
+  const [entry, latestEntries] = await Promise.all([
+    EntryRepository.fetchEntry(params.serialNumber),
+    EntryRepository.getEntries(1),
+  ])
 
   return {
     props: {
       entry: convertEntryToProps(entry),
+      isLatest: latestEntries.items[0]?.serialNumber === entry.serialNumber,
     },
   }
 }
 
 export default function EntriesSerialNumberPage({
   entry,
+  isLatest,
 }: {
   entry: EntryProps
+  isLatest: boolean
 }) {
   return (
-    <TwoColumn>
+    <OneColumn>
       <>
         <Head>
           {Ogp({
@@ -72,8 +78,8 @@ export default function EntriesSerialNumberPage({
             'og:article:author': Constants.author,
           })}
         </Head>
-        <Entries entry={entry} />
+        <Entries entry={entry} isLatest={isLatest} />
       </>
-    </TwoColumn>
+    </OneColumn>
   )
 }

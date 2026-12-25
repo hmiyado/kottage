@@ -72,7 +72,7 @@ export default {
       subtitle2: '0.875rem',
       body1: '1.0rem', // 16px
       button: '0.875rem', // 14px
-      caption: '0.75rem', // 12px
+      caption: '0.8125rem', // 13px
     },
     borderWidth: {
       1: '1px',

@@ -12,3 +12,7 @@ export const dateFormatter = {
     return dateISOwithoutMilliseconds
   },
 }
+
+/** `YYYY-MM-DDThh:mm:ss+09:00` を画面表示用の `YYYY-MM-DD hh:mm` にする */
+export const formatDisplayTime = (time: string): string =>
+  time.slice(0, 16).replace('T', ' ')
