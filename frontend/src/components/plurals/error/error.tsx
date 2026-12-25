@@ -1,11 +1,8 @@
 import Sentence from '../../pieces/sentence/sentence'
+import ContentRow from '../template/contentrow/contentrow'
 
 const styles = {
-  section: [
-    'bg-light-surface dark:bg-dark-surface px-2.0 py-1.0',
-    'h-full',
-  ].join(' '),
-  link: ['text-primary-500 dark:text-primary-200'].join(' '),
+  section: ['mb-[56px]'].join(' '),
 }
 
 export default function Error({
@@ -16,8 +13,10 @@ export default function Error({
   description: string
 }) {
   return (
-    <section className={styles.section}>
-      <Sentence title={title}>{description}</Sentence>
-    </section>
+    <ContentRow>
+      <section className={styles.section}>
+        <Sentence title={title}>{description}</Sentence>
+      </section>
+    </ContentRow>
   )
 }

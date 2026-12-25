@@ -26,16 +26,16 @@ test.each`
       />,
     )
     fireEvent.change(screen.getByLabelText('ID'), { target: { value: id } })
-    fireEvent.change(screen.getByLabelText('Password'), {
+    fireEvent.change(screen.getByLabelText('パスワード'), {
       target: { value: password },
     })
 
     if (disabled) {
-      expect(screen.getByText('SIGN IN')).toBeDisabled()
-      expect(screen.getByText('SIGN UP')).toBeDisabled
+      expect(screen.getByText('ログイン')).toBeDisabled()
+      expect(screen.getByText('新規登録')).toBeDisabled()
     } else {
-      expect(screen.getByText('SIGN IN')).toBeEnabled
-      expect(screen.getByText('SIGN UP')).toBeEnabled
+      expect(screen.getByText('ログイン')).toBeEnabled()
+      expect(screen.getByText('新規登録')).toBeEnabled()
     }
   },
 )
@@ -54,13 +54,13 @@ test('should get id and password when sign in', () => {
     />,
   )
   fireEvent.change(screen.getByLabelText('ID'), { target: { value: 'id' } })
-  fireEvent.change(screen.getByLabelText('Password'), {
+  fireEvent.change(screen.getByLabelText('パスワード'), {
     target: { value: 'password' },
   })
 
-  fireEvent.click(screen.getByText('SIGN IN'))
+  fireEvent.click(screen.getByText('ログイン'))
   expect(mockSignInClicked).toHaveReturnedWith('sign in id password')
 
-  fireEvent.click(screen.getByText('SIGN UP'))
+  fireEvent.click(screen.getByText('新規登録'))
   expect(mockSignUpClicked).toHaveReturnedWith('sign up id password')
 })

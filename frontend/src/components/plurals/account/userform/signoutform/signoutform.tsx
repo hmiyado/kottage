@@ -2,17 +2,10 @@ import { Constants } from '../../../../../util/constants'
 import Button from '../../../../pieces/button/button'
 
 const styles = {
-  container: ['flex flex-col flex-wrap'].join(' '),
-  account: ['flex flex-col flex-wrap', 'px-1.0'].join(' '),
-  label: [
-    'text-caption',
-    'text-light-on-surface-disabled dark:text-dark-on-surface-disabled',
-  ].join(' '),
-  body: [
-    'sign-out-body',
-    'text-body1',
-    'text-light-on-surface-high dark:text-dark-on-surface-high',
-  ].join(' '),
+  container: ['flex flex-col items-start gap-y-[14px]'].join(' '),
+  label: ['text-caption text-text-muted'].join(' '),
+  body: ['mb-0.5 break-all'].join(' '),
+  link: ['underline hover:no-underline text-link'].join(' '),
 }
 
 export type SignOutFormProps = {
@@ -31,28 +24,31 @@ export default function SignOutForm({
 }: SignOutFormProps): React.JSX.Element {
   return (
     <div className={styles.container}>
-      <dl className={styles.account}>
-        <dt className={styles.label}>Name</dt>
+      <dl>
+        <dt className={styles.label}>名前</dt>
         <dd className={styles.body}>{screenName}</dd>
-        <dt className={styles.label}>Account</dt>
+        <dt className={styles.label}>アカウント連携</dt>
         <dd className={styles.body}>
           {accountLinks.map(({ service, linking }) => {
             const linkStatus = linking ? (
               '連携中'
             ) : (
-              <a href={`${Constants.backendUrl}/oauth/google/authorize`}>
+              <a
+                className={styles.link}
+                href={`${Constants.backendUrl}/oauth/google/authorize`}
+              >
                 連携する
               </a>
             )
             return (
-              <div className={styles.body} key={service}>
+              <div key={service}>
                 {service}: {linkStatus}
               </div>
             )
           })}
         </dd>
       </dl>
-      <Button text="SIGN OUT" onClick={onSignOutClicked}></Button>
+      <Button text="ログアウト" onClick={onSignOutClicked}></Button>
     </div>
   )
 }

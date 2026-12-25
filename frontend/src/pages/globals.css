@@ -1,6 +1,87 @@
 @import 'tailwindcss';
+@import 'highlight.js/styles/github.css' (prefers-color-scheme: light);
+@import 'highlight.js/styles/github-dark.css' (prefers-color-scheme: dark);
 
 @config '../../tailwind.config.js';
+
+/* ダークで値が変わらないトークンは、ライトの定義をそのまま使う */
+:root {
+  --bg: #ffffff;
+  --band: #3a4b7c;
+  --on-band: #ffffff;
+  --heading: #3a4b7c;
+  --surface-muted: #f1f5fe;
+  --border: #dfe8fe;
+  --border-strong: #778bbe;
+  --text: #152146;
+  --text-muted: #46588d;
+  --text-disabled: #9fb0dd;
+  --link: #3a4b7c;
+  --link-visited: #5669a0;
+  --marker: #eedd77;
+  --accent: #eedd77;
+  --accent-hover: #d7c660;
+  --on-accent: #0a1332;
+  --focus: #3a4b7c;
+  --focus-on-band: #eedd77;
+  --danger: #b42318;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a1332;
+    --heading: #dfe8fe;
+    --surface-muted: #152146;
+    --border: #24325e;
+    --text: #f1f5fe;
+    --text-muted: #9fb0dd;
+    --text-disabled: #5669a0;
+    --link: #eedd77;
+    --link-visited: #bcac4c;
+    --marker: #3a4b7c;
+    --focus: #eedd77;
+    --danger: #f97066;
+  }
+}
+
+@theme {
+  /* 色とブレークポイントは、ここで定義したものだけを使えるようにする */
+  --color-*: initial;
+  --breakpoint-*: initial;
+
+  /* 961px 以上で日付の列を左に出し、1081px 以上でアバターを大きくする */
+  --breakpoint-column: 961px;
+  --breakpoint-wide: 1081px;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-band: var(--band);
+  --color-on-band: var(--on-band);
+  --color-heading: var(--heading);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-disabled: var(--text-disabled);
+  --color-link: var(--link);
+  --color-link-visited: var(--link-visited);
+  --color-marker: var(--marker);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-focus: var(--focus);
+  --color-focus-on-band: var(--focus-on-band);
+  --color-danger: var(--danger);
+
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, 'Hiragino Sans',
+    'Noto Sans JP', 'Yu Gothic UI', Meiryo, monospace;
+  --font-sans:
+    system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI',
+    Meiryo, sans-serif;
+}
 
 /*
   The default border color has changed to `currentColor` in Tailwind CSS v4,
@@ -16,133 +97,249 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
+    border-color: var(--border);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 400 1rem/1.9 var(--font-mono);
+  }
+
+  /* 帯の中では、--focus-ring を上書きして色を変える */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring, var(--focus));
+    outline-offset: 2px;
   }
 }
 
-@theme {
-  --color-background-light-surface-overlay: rgba(33, 33, 33, 0.08);
-  --color-background-dark-surface-overlay: rgba(222, 222, 222, 0.08);
-  --color-light-surface: #ffffff;
-  --color-light-outline: #000000;
-  --color-light-outline-border: rgba(0, 0, 0, 0.12);
-  --color-light-on-surface: #000000;
-  --color-light-on-surface-disabled: rgba(0, 0, 0, 0.38);
-  --color-light-on-surface-high: rgba(0, 0, 0, 0.87);
-  --color-light-on-surface-medium: rgba(83, 83, 83, 0.6);
-  --color-light-on-surface-medium-text: rgba(0, 0, 0, 0.6);
-  --color-light-on-surface-medium-border: rgba(83, 83, 83, 0.12);
-  --color-light-surface-overlay: #212121;
-  --color-light-surface-overlay-border: rgba(33, 33, 33, 0.12);
-  --color-light-surface-overlay-medium: rgba(33, 33, 33, 0.6);
-  --color-dark-surface: #121236;
-  --color-dark-outline: #ffffff;
-  --color-dark-outline-border: rgba(255, 255, 255, 0.88);
-  --color-dark-on-surface: #ffffff;
-  --color-dark-on-surface-border: rgba(255, 255, 255, 0.88);
-  --color-dark-on-surface-disabled: rgba(255, 255, 255, 0.38);
-  --color-dark-on-surface-high: rgba(255, 255, 255, 0.87);
-  --color-dark-on-surface-medium: rgba(143, 143, 143, 0.6);
-  --color-dark-on-surface-medium-text: rgba(255, 255, 255, 0.6);
-  --color-dark-on-surface-medium-border: rgba(143, 143, 143, 0.12);
-  --color-dark-surface-overlay: #dedede;
-  --color-dark-surface-overlay-border: rgba(240, 240, 240, 0.88);
-  --color-dark-surface-overlay-medium: rgba(240, 240, 240, 0.6);
+/* band */
+
+.band {
+  --focus-ring: var(--focus-on-band);
+
+  background: var(--band);
+  color: var(--on-band);
 }
 
-#__next {
-  @apply min-h-screen bg-primary-100 dark:bg-primary-800;
+/* account */
+
+.account-panel {
+  --focus-ring: var(--focus);
 }
 
-/* segmentedbutton */
-
-.container > input {
-  display: none;
-}
-
-.container > input[type='radio'] + label {
-  @apply grow;
-  @apply flex items-center justify-center;
-  @apply second:rounded-l last:rounded-r;
-  @apply px-1.0;
-  @apply text-button tracking-wider;
-  @apply text-primary-500 dark:text-primary-50;
-}
-
-.container > input[type='radio']:not(:checked) + label {
-  @apply border-1 border-light-outline-border dark:border-dark-on-surface-border;
-}
-
-.container > input[type='radio']:checked + label {
-  @apply border-1 border-primary-500 dark:border-primary-50;
-  @apply bg-primary-50 dark:bg-primary-600;
+/* 帯と本文の背景にまたがるので、黄と紺の二重のリングにする */
+.avatar-button:focus-visible {
+  outline: 2px solid var(--band);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px var(--focus-on-band);
 }
 
 /* sentence */
-.body h1 {
-  @apply text-headline5;
+
+.sentence-title,
+.sentence-section-title,
+.sentence-body :is(h1, h2, h3, h4, h5, h6) {
+  position: relative;
+  color: var(--heading);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
-.body h2 {
-  @apply text-headline5;
+.sentence-title {
+  margin-bottom: 14px;
+  font-size: 1.75rem;
 }
 
-.body h3 {
-  @apply text-headline6;
+.sentence-title mark {
+  background: linear-gradient(transparent 64%, var(--marker) 64%);
+  color: inherit;
 }
 
-.body h4 {
-  @apply text-headline6;
+.sentence-section-title {
+  margin-bottom: 10px;
+  font-size: 1.25rem;
 }
 
-.body h5 {
-  @apply text-subtitle1;
+.sentence-body :is(h1, h2, h3, h4, h5, h6) {
+  margin: 32px 0 10px;
 }
 
-.body h6 {
-  @apply text-subtitle1;
+.sentence-body :is(h1, h2) {
+  font-size: 1.25rem;
 }
 
-.body a {
-  @apply underline text-primary-500 dark:text-primary-200 visited:text-primary-800 visited:dark:text-primary-50;
+.sentence-body :is(h3, h4) {
+  font-size: 1.125rem;
 }
 
-.body ul li {
-  @apply list-disc list-inside;
+.sentence-body :is(h5, h6) {
+  font-size: 1rem;
 }
 
-.body ul li ul {
-  @apply ml-1.5;
+/* Markdown の記号は装飾なので、代替テキストを空にして読み上げに含めない */
+.sentence-title::before,
+.sentence-section-title::before,
+.sentence-body :is(h1, h2, h3, h4, h5, h6)::before {
+  position: absolute;
+  right: 100%;
+  margin-right: 12px;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  white-space: nowrap;
 }
 
-.body ol li {
-  @apply list-decimal list-inside;
+.sentence-title::before {
+  content: '#' / '';
 }
 
-.body :not(pre) code {
-  @apply bg-light-on-surface-medium opacity-(--background-opacity-light-surface-overlay) dark:bg-background-dark-surface-overlay;
-  @apply px-0.5;
-  @apply rounded;
+.sentence-section-title::before,
+.sentence-body :is(h1, h2)::before {
+  content: '##' / '';
 }
 
-.body blockquote {
-  @apply border-l-4 border-light-on-surface-medium-border dark:border-dark-on-surface-border;
-  @apply pl-0.25;
-  @apply text-light-on-surface-medium dark:text-dark-on-surface-medium;
+.sentence-body :is(h3, h4)::before {
+  content: '###' / '';
 }
 
-.body hr {
-  @apply border-l-1 border-light-on-surface-medium-border dark:border-dark-on-surface-medium-border;
+.sentence-body :is(h5, h6)::before {
+  content: '####' / '';
 }
 
-.body p:not(:last-child) {
-  @apply mb-1.0;
+@media (width < 961px) {
+  .sentence-title {
+    font-size: 1.5rem;
+  }
+
+  .sentence-title::before,
+  .sentence-section-title::before,
+  .sentence-body :is(h1, h2, h3, h4, h5, h6)::before {
+    position: static;
+    margin-right: 10px;
+  }
 }
 
-/* sign out */
+.sentence-body {
+  overflow-wrap: anywhere;
+}
 
-.sign-out-body a {
-  @apply underline text-primary-500 dark:text-primary-200 visited:text-primary-800 visited:dark:text-primary-50;
+.sentence-body :is(p, ul, ol, pre, blockquote) {
+  margin-bottom: 1.1em;
+}
+
+.sentence-body > :first-child {
+  margin-top: 0;
+}
+
+.sentence-body :is(li, blockquote) > :last-child,
+.sentence-body > :last-child {
+  margin-bottom: 0;
+}
+
+.sentence-body a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.sentence-body a:visited {
+  color: var(--link-visited);
+}
+
+.sentence-body :is(ul, ol) {
+  padding-left: 1.5em;
+}
+
+.sentence-body ul {
+  list-style: disc;
+}
+
+.sentence-body ol {
+  list-style: decimal;
+}
+
+.sentence-body li > :is(ul, ol) {
+  margin-bottom: 0;
+}
+
+.sentence-body code {
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  background: var(--surface-muted);
+}
+
+.sentence-body pre {
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: var(--surface-muted);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+
+.sentence-body pre code {
+  padding: 0;
+  background: none;
+  overflow-wrap: normal;
+}
+
+.sentence-body blockquote {
+  position: relative;
+  padding-left: 24px;
+  color: var(--text-muted);
+}
+
+.sentence-body blockquote::before {
+  position: absolute;
+  left: 0;
+  content: '>' / '';
+}
+
+.sentence-body hr {
+  margin: 32px 0;
+  border-top: 1px solid var(--border);
+}
+
+/* コードの背景に対して、コントラスト比が 4.5 に届かない色だけを差し替える */
+@media (prefers-color-scheme: light) {
+  .sentence-body
+    :is(
+      .hljs-doctag,
+      .hljs-keyword,
+      .hljs-template-tag,
+      .hljs-template-variable,
+      .hljs-type,
+      .hljs-variable.language_
+    ) {
+    color: #cf222e;
+  }
+
+  .sentence-body :is(.hljs-built_in, .hljs-symbol) {
+    color: #953800;
+  }
+
+  .sentence-body :is(.hljs-comment, .hljs-code, .hljs-formula) {
+    color: #57606a;
+  }
+
+  .sentence-body
+    :is(
+      .hljs-name,
+      .hljs-quote,
+      .hljs-selector-tag,
+      .hljs-selector-pseudo,
+      .hljs-addition
+    ) {
+    color: #116329;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .sentence-body .hljs-section {
+    color: #58a6ff;
+  }
 }
 
 /* sign in */

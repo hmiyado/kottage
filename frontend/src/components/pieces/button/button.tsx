@@ -1,46 +1,43 @@
 import React from 'react'
 
-const styles = {
-  button: [
-    'text-primary-500 dark:text-primary-200 text-button tracking-wider',
-    'disabled:text-light-on-surface-disabled dark:disabled:text-dark-on-surface-disabled',
-    'h-2.0 px-1.0',
-    'border-1 rounded',
-    'border-light-outline-border dark:border-dark-outline-border',
+const baseStyle = [
+  'inline-flex items-center justify-center min-h-[40px] px-1.0',
+  'border-1 rounded-[6px] text-button font-semibold leading-none',
+  'cursor-pointer disabled:cursor-not-allowed',
+  'disabled:border-border disabled:text-text-disabled',
+].join(' ')
+
+const variantStyles = {
+  primary: [
+    'enabled:bg-accent enabled:border-accent enabled:text-on-accent',
+    'enabled:hover:bg-accent-hover enabled:hover:border-accent-hover',
   ].join(' '),
-  imageButton: [
-    'flex flex-wrap items-center',
-    'text-primary-500 dark:text-primary-200  text-button tracking-wider',
-    'disabled:text-light-on-surface-disabled dark:disabled:text-dark-on-surface-disabled',
-    'h-2.0 pl-0.5 pr-0.5',
-    'border-1 rounded',
-    'border-light-outline-border dark:border-dark-outline-border',
+  secondary: [
+    'enabled:border-border-strong enabled:text-link',
+    'enabled:hover:bg-surface-muted',
   ].join(' '),
-  image: [
-    'fill-primary-500 dark:fill-primary-200',
-    'inline-block',
-    'w-1.5 h-1.5 mr-0.25',
+  danger: [
+    'enabled:border-danger enabled:text-danger',
+    'enabled:hover:bg-surface-muted',
   ].join(' '),
 }
 
+export type ButtonVariant = keyof typeof variantStyles
+
 export default function Button({
   text,
-  Icon,
+  variant = 'secondary',
   ...attributes
 }: {
   text: string
-  Icon?: React.FC<React.ImgHTMLAttributes<HTMLImageElement>>
+  variant?: ButtonVariant
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  if (Icon) {
-    return (
-      <button className={styles.imageButton} {...attributes}>
-        <Icon className={styles.image} />
-        {text}
-      </button>
-    )
-  }
   return (
-    <button className={styles.button} {...attributes}>
+    <button
+      type="button"
+      className={`${baseStyle} ${variantStyles[variant]}`}
+      {...attributes}
+    >
       {text}
     </button>
   )

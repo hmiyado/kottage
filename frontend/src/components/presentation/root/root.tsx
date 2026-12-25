@@ -3,14 +3,14 @@ import Button from '../../pieces/button/button'
 import Entry, { EntryProps } from '../../plurals/entry/entry'
 import EntryForm from '../../plurals/entryform/entryform'
 import PageNavigation from '../../plurals/page/pagenavigation/pagenavigation'
-import TwoColumn from '../../plurals/template/twocolumn/twocolumn'
+import ContentRow from '../../plurals/template/contentrow/contentrow'
+import OneColumn from '../../plurals/template/onecolumn/onecolumn'
 import { useContext, useState } from 'react'
 import UserContext, { User } from '../../../context/user'
 
 const styles = {
-  mainColumn: [
-    'divide-y-1 divide-light-surface-overlay-border dark:divide-dark-surface-overlay-border',
-  ].join(' '),
+  entryForm: ['mb-[28px]'].join(' '),
+  pageNavigation: ['mb-[56px]'].join(' '),
 }
 
 export default function Root({
@@ -52,23 +52,37 @@ export default function Root({
       )
     } else {
       return (
-        <Button text="作成する" onClick={() => updateShowEntryForm(true)} />
+        <Button
+          text="作成する"
+          variant="primary"
+          onClick={() => updateShowEntryForm(true)}
+        />
       )
     }
   }
 
+  const page = currentPage ?? 1
+  const form = entryForm(user, showEntryForm)
+
   return (
-    <TwoColumn mainColumnClassName={styles.mainColumn}>
-      <>
-        {entryForm(user, showEntryForm)}
-        {entries.map((entry, index) => {
-          return <Entry key={index} props={entry} />
-        })}
-        <PageNavigation
-          totalPages={pageCount}
-          currentPage={currentPage ? currentPage : 1}
+    <OneColumn>
+      {form ? (
+        <ContentRow>
+          <div className={styles.entryForm}>{form}</div>
+        </ContentRow>
+      ) : null}
+      {entries.map((entry, index) => (
+        <Entry
+          key={entry.serialNumber}
+          props={entry}
+          isLatest={page === 1 && index === 0}
         />
-      </>
-    </TwoColumn>
+      ))}
+      <ContentRow>
+        <div className={styles.pageNavigation}>
+          <PageNavigation totalPages={pageCount} currentPage={page} />
+        </div>
+      </ContentRow>
+    </OneColumn>
   )
 }

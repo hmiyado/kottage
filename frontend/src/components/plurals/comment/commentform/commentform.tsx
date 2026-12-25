@@ -7,8 +7,8 @@ import TextArea from '../../../pieces/textarea/textarea'
 import TextField from '../../../pieces/textfield/textfiled'
 
 const styles = {
-  container: ['flex flex-wrap flex-col space-y-0.5'].join(' '),
-  footer: ['flex flex-row flex-wrap justify-between'].join(' '),
+  container: ['flex flex-col gap-y-[14px]'].join(' '),
+  footer: ['flex flex-wrap gap-[10px]'].join(' '),
 }
 
 export default function CommentForm({
@@ -41,8 +41,7 @@ export default function CommentForm({
   return (
     <div className={styles.container}>
       <TextField
-        label="Name"
-        assistiveText={null}
+        label="名前"
         value={name}
         onChange={(e) => {
           const newTitle = e.target.value
@@ -50,7 +49,7 @@ export default function CommentForm({
         }}
       />
       <TextArea
-        label="Body"
+        label="本文"
         value={body}
         onChange={(e) => {
           const newBody = e.currentTarget.value
@@ -59,7 +58,8 @@ export default function CommentForm({
       />
       <div className={styles.footer}>
         <Button
-          text="SUBMIT"
+          text="送信する"
+          variant="primary"
           onClick={() => {
             updateSubmitting(true)
           }}
