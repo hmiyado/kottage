@@ -20,7 +20,6 @@ const entry: EntryProps = {
   title: 'title',
   body: 'body',
   time: '2021-11-23T23:31:20+09:00',
-  author: 'name',
   commentsCount: 0,
 }
 

@@ -7,7 +7,6 @@ const entries = [2, 1].map((serialNumber) => ({
   title: `title${serialNumber}`,
   body: `body${serialNumber}`,
   time: '2021-11-23T23:31:20+09:00',
-  author: 'name',
   commentsCount: 0,
 }))
 

@@ -16,7 +16,6 @@ export type EntryProps = {
   title: string
   body: string
   time: string
-  author: string
   commentsCount: number
 }
 
@@ -27,7 +26,6 @@ export function convertEntryToProps(openapiEntry: OpenApiEntry): EntryProps {
     title: openapiEntry.title,
     body: openapiEntry.body,
     time: dateFormatter['YYYY-MM-DDThh:mm:ss+09:00'](dateTime),
-    author: openapiEntry.author.screenName,
     commentsCount: openapiEntry.commentsTotalCount,
   }
 }
