@@ -71,7 +71,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           color="#3a4b7c"
         />
         <meta name="msapplication-TileColor" content="#3a4b7c" />
-        <meta name="theme-color" content="#ffffff"></meta>
+        <meta name="theme-color" content="#3a4b7c" />
 
         <meta name="robots" content="index, follow" />
         {Ogp(rootOgp)}
