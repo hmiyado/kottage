@@ -6,7 +6,10 @@ import com.github.hmiyado.kottage.model.User
 class EntryCommentRepositoryMemory : EntryCommentRepository {
     private val comments = (1..10).map { Comment(id = it.toLong()) }
 
-    override fun getTotalComments(entrySerialNumber: Long?): Long = comments.size.toLong()
+    override fun getTotalComments(
+        entrySerialNumber: Long?,
+        includeHidden: Boolean,
+    ): Long = comments.size.toLong()
 
     override fun getComment(
         entrySerialNumber: Long,
@@ -17,6 +20,7 @@ class EntryCommentRepositoryMemory : EntryCommentRepository {
         entrySerialNumber: Long?,
         limit: Long,
         offset: Long,
+        includeHidden: Boolean,
     ): List<Comment> = comments
 
     override fun createComment(
@@ -32,6 +36,12 @@ class EntryCommentRepositoryMemory : EntryCommentRepository {
                     User(id = userId)
                 },
         )
+
+    override fun updateCommentHidden(
+        entrySerialNumber: Long,
+        commentId: Long,
+        hidden: Boolean,
+    ): Comment? = comments.firstOrNull()?.copy(hidden = hidden)
 
     override fun deleteComment(
         entrySerialNumber: Long,

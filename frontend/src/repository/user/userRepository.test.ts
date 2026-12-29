@@ -9,6 +9,7 @@ describe('userRepository', () => {
       id: 1,
       screenName: 'signIn',
       accountLinks: [],
+      isAdmin: false,
     })
   })
   test('can sign up', async () => {
@@ -18,6 +19,7 @@ describe('userRepository', () => {
       id: 1,
       screenName: 'signUp',
       accountLinks: [],
+      isAdmin: false,
     })
   })
   test('can sign out', async () => {
@@ -32,6 +34,7 @@ describe('userRepository', () => {
       id: 1,
       screenName: 'users-current',
       accountLinks: [],
+      isAdmin: false,
     })
   })
 })

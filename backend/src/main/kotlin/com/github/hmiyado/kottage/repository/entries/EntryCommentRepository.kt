@@ -6,8 +6,12 @@ interface EntryCommentRepository {
     /**
      * if [entrySerialNumber] is null, return comment count with all entries.
      * if [entrySerialNumber] is not null, return comment count with the specified entry.
+     * hidden comments are counted only if [includeHidden] is true.
      */
-    fun getTotalComments(entrySerialNumber: Long?): Long
+    fun getTotalComments(
+        entrySerialNumber: Long?,
+        includeHidden: Boolean,
+    ): Long
 
     fun getComment(
         entrySerialNumber: Long,
@@ -17,11 +21,13 @@ interface EntryCommentRepository {
     /**
      * if [entrySerialNumber] is null, return comments with all entries.
      * if [entrySerialNumber] is not null, return comments with the specified entry.
+     * hidden comments are returned only if [includeHidden] is true.
      */
     fun getComments(
         entrySerialNumber: Long?,
         limit: Long,
         offset: Long,
+        includeHidden: Boolean,
     ): List<Comment>
 
     fun createComment(
@@ -30,6 +36,15 @@ interface EntryCommentRepository {
         body: String,
         userId: Long?,
     ): Comment
+
+    /**
+     * return the updated comment, or null if there is no such comment.
+     */
+    fun updateCommentHidden(
+        entrySerialNumber: Long,
+        commentId: Long,
+        hidden: Boolean,
+    ): Comment?
 
     fun deleteComment(
         entrySerialNumber: Long,

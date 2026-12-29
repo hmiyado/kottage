@@ -128,6 +128,7 @@ class RoutingTest :
                     Paths.entriesSerialNumberCommentsCommentIdDelete.assignPathParams(1, 1),
                     HttpMethod.Options,
                     HttpMethod.Delete,
+                    HttpMethod.Patch,
                 ),
                 RoutingTestCase.from(Paths.usersGet, HttpMethod.Options, HttpMethod.Get, HttpMethod.Post),
                 RoutingTestCase.from(

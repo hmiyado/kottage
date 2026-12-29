@@ -11,6 +11,7 @@ data class Comment(
     val body: String = "_",
     val createdAt: ZonedDateTime = ZonedDateTime.now(),
     val author: User? = null,
+    val hidden: Boolean = false,
 ) {
     init {
         listOfNotNull(

@@ -44,7 +44,12 @@ describe('Entries', () => {
     render(
       <UserContext.Provider
         value={{
-          user: { id: 1, screenName: 'admin', accountLinks: [] },
+          user: {
+            id: 1,
+            screenName: 'admin',
+            accountLinks: [],
+            isAdmin: false,
+          },
           updateUser: () => {},
         }}
       >
@@ -59,7 +64,12 @@ describe('Entries', () => {
     render(
       <UserContext.Provider
         value={{
-          user: { id: 1, screenName: 'admin', accountLinks: [] },
+          user: {
+            id: 1,
+            screenName: 'admin',
+            accountLinks: [],
+            isAdmin: false,
+          },
           updateUser: () => {},
         }}
       >
@@ -75,7 +85,12 @@ describe('Entries', () => {
     render(
       <UserContext.Provider
         value={{
-          user: { id: 1, screenName: 'admin', accountLinks: [] },
+          user: {
+            id: 1,
+            screenName: 'admin',
+            accountLinks: [],
+            isAdmin: false,
+          },
           updateUser: () => {},
         }}
       >

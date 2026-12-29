@@ -21,11 +21,16 @@
           "linking": true
         }
       ]
+    },
+    "isAdmin": {
+      "type": "boolean",
+      "example": false
     }
   },
   "required": [
     "id",
     "screenName",
-    "accountLinks"
+    "accountLinks",
+    "isAdmin"
   ]
 }

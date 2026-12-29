@@ -44,7 +44,7 @@ class EntryRepositoryDatabase : EntryRepository {
                 } else {
                     Comments
                         .selectAll()
-                        .where { Comments.entry inList entryIds }
+                        .where { (Comments.entry inList entryIds) and (Comments.hidden eq false) }
                         .groupBy { it[Comments.entry].value }
                         .mapValues { (_, comments) -> comments.size.toLong() }
                 }
@@ -140,7 +140,7 @@ class EntryRepositoryDatabase : EntryRepository {
             commentsTotalCount =
                 Comments
                     .selectAll()
-                    .where { Comments.entry eq get(Entries.id).value }
+                    .where { (Comments.entry eq get(Entries.id).value) and (Comments.hidden eq false) }
                     .count(),
             author =
                 Users

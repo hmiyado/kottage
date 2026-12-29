@@ -76,7 +76,7 @@ class UsersLocationTest :
             contentNegotiation()
             authorizationHelper.installSessionAuthentication(this)
             routing {
-                UsersLocation(usersService, googleRepository).addRoute(this)
+                UsersLocation(usersService, googleRepository, adminsService).addRoute(this)
             }
             install(StatusPages) {
                 OpenApiStatusPageRouter.addStatusPage(this)
@@ -198,6 +198,7 @@ class UsersLocationTest :
                             id = 1,
                             screenName = "expected",
                             accountLinks = listOf(AccountLink(AccountLink.Service.Google, true)),
+                            isAdmin = true,
                         )
                     val user = User(expected.id, expected.screenName)
                     val config = OpenIdGoogleConfig("google", "", "", "")
@@ -216,6 +217,30 @@ class UsersLocationTest :
             }
         }
 
+        describe("GET ${Paths.usersCurrentGet} as a non-admin user") {
+            it("should return isAdmin = false") {
+                testApplication {
+                    init()
+                    val user = User(1, "expected")
+                    every { usersService.getOidcToken(user) } returns emptyList()
+                    coEvery { googleRepository.getConfig() } returns OpenIdGoogleConfig("google", "", "", "")
+
+                    val response =
+                        client.get(Paths.usersCurrentGet) {
+                            authorizeAsUserAndAdmin(authorizationHelper, user)
+                            every { adminsService.isAdmin(user.id) } returns false
+                        }
+                    response shouldMatchAsJson
+                        UserDetail(
+                            id = 1,
+                            screenName = "expected",
+                            accountLinks = listOf(AccountLink(AccountLink.Service.Google, false)),
+                            isAdmin = false,
+                        )
+                }
+            }
+        }
+
         describe("POST ${Paths.signInPost}") {
             it("should return user") {
                 testApplication {
@@ -225,9 +250,13 @@ class UsersLocationTest :
                             id = 1,
                             screenName = "expected",
                             accountLinks = listOf(AccountLink(AccountLink.Service.Google, true)),
+                            isAdmin = true,
                         )
                     val user = User(expected.id, expected.screenName)
                     every { usersService.authenticateUser("expected", "password") } returns user
+                    every { adminsService.isAdmin(user.id) } returns true
+                    every { usersService.getOidcToken(user) } returns
+                        listOf(OidcToken("google", "", "", ZonedDateTime.now(), ZonedDateTime.now()))
                     coEvery { googleRepository.getConfig() } returns OpenIdGoogleConfig("google", "", "", "")
 
                     val response =
@@ -268,9 +297,11 @@ class UsersLocationTest :
                             id = 1,
                             screenName = "expected",
                             accountLinks = listOf(AccountLink(AccountLink.Service.Google, true)),
+                            isAdmin = true,
                         )
                     val user = User(expected.id, expected.screenName)
                     every { usersService.authenticateUser("expected", "password") } returns user
+                    every { adminsService.isAdmin(user.id) } returns true
                     every { usersService.getOidcToken(user) } returns
                         listOf(OidcToken("google", "", "", ZonedDateTime.now(), ZonedDateTime.now()))
                     coEvery { googleRepository.getConfig() } returns OpenIdGoogleConfig("google", "", "", "")

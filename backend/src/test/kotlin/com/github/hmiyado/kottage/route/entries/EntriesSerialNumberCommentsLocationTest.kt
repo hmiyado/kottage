@@ -10,6 +10,8 @@ import com.github.hmiyado.kottage.helper.shouldMatchAsJson
 import com.github.hmiyado.kottage.model.Comment
 import com.github.hmiyado.kottage.model.Page
 import com.github.hmiyado.kottage.model.User
+import com.github.hmiyado.kottage.model.UserSession
+import com.github.hmiyado.kottage.model.toJsonString
 import com.github.hmiyado.kottage.openapi.Paths
 import com.github.hmiyado.kottage.route.assignPathParams
 import com.github.hmiyado.kottage.service.entries.EntriesCommentsService
@@ -30,6 +32,7 @@ import io.ktor.server.sessions.SessionStorage
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import io.mockk.MockKAnnotations
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import kotlinx.serialization.json.buildJsonObject
@@ -61,7 +64,7 @@ class EntriesSerialNumberCommentsLocationTest : DescribeSpec() {
             contentNegotiation()
             authorizationHelper.installSessionAuthentication(this)
             routing {
-                EntriesSerialNumberCommentsLocation(usersService, entriesCommentsService).addRoute(this)
+                EntriesSerialNumberCommentsLocation(usersService, entriesCommentsService, adminsService).addRoute(this)
             }
             install(StatusPages) {
                 OpenApiStatusPageRouter.addStatusPage(this)
@@ -80,7 +83,7 @@ class EntriesSerialNumberCommentsLocationTest : DescribeSpec() {
                             comments.size.toLong(),
                             comments,
                         )
-                    every { entriesCommentsService.getComments(1, null, null) } returns page
+                    every { entriesCommentsService.getComments(1, null, null, false) } returns page
 
                     val response = client.get(Paths.entriesSerialNumberCommentsGet.assignPathParams(1))
                     response shouldHaveStatus HttpStatusCode.OK
@@ -98,12 +101,56 @@ class EntriesSerialNumberCommentsLocationTest : DescribeSpec() {
                         )
                     val limit = 5L
                     val offset = 5L
-                    every { entriesCommentsService.getComments(1, limit, offset) } returns page
+                    every { entriesCommentsService.getComments(1, limit, offset, false) } returns page
 
                     val response =
                         client.get("${Paths.entriesSerialNumberCommentsGet.assignPathParams(1)}?limit=$limit&offset=$offset")
                     response shouldHaveStatus HttpStatusCode.OK
                     response shouldMatchAsJson page.toOpenApiComments()
+                }
+            }
+        }
+
+        describe("GET ${Paths.entriesSerialNumberCommentsGet} with a user session") {
+            val path = Paths.entriesSerialNumberCommentsGet.assignPathParams(1)
+            val user = User(id = 1)
+            val page = Page(1, listOf(Comment(1, hidden = true)))
+            val publicPage = Page(0, emptyList<Comment>())
+
+            it("should include hidden comments for an admin") {
+                testApplication {
+                    init()
+                    every { entriesCommentsService.getComments(1, null, null, true) } returns page
+
+                    val response = client.get(path) { authorizeAsUserAndAdmin(authorizationHelper, user) }
+                    response shouldMatchAsJson page.toOpenApiComments()
+                }
+            }
+            it("should not include hidden comments for a non-admin user") {
+                testApplication {
+                    init()
+                    every { entriesCommentsService.getComments(1, null, null, false) } returns publicPage
+
+                    val response =
+                        client.get(path) {
+                            authorizeAsUserAndAdmin(authorizationHelper, user)
+                            every { adminsService.isAdmin(user.id) } returns false
+                        }
+                    response shouldMatchAsJson publicPage.toOpenApiComments()
+                }
+            }
+            it("should not include hidden comments for an expired admin session") {
+                testApplication {
+                    init()
+                    every { entriesCommentsService.getComments(1, null, null, false) } returns publicPage
+
+                    val response =
+                        client.get(path) {
+                            authorizeAsUserAndAdmin(authorizationHelper, user)
+                            coEvery { sessionStorage.read(any()) } returns
+                                UserSession(id = user.id, expiresAt = System.currentTimeMillis() - 1).toJsonString()
+                        }
+                    response shouldMatchAsJson publicPage.toOpenApiComments()
                 }
             }
         }

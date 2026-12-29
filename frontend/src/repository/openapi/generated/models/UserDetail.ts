@@ -45,6 +45,12 @@ export interface UserDetail {
    * @memberof UserDetail
    */
   accountLinks: Array<AccountLink>
+  /**
+   *
+   * @type {boolean}
+   * @memberof UserDetail
+   */
+  isAdmin: boolean
 }
 
 /**
@@ -56,6 +62,7 @@ export function instanceOfUserDetail(value: object): value is UserDetail {
     return false
   if (!('accountLinks' in value) || value['accountLinks'] === undefined)
     return false
+  if (!('isAdmin' in value) || value['isAdmin'] === undefined) return false
   return true
 }
 
@@ -74,6 +81,7 @@ export function UserDetailFromJSONTyped(
     id: json['id'],
     screenName: json['screenName'],
     accountLinks: (json['accountLinks'] as Array<any>).map(AccountLinkFromJSON),
+    isAdmin: json['isAdmin'],
   }
 }
 
@@ -93,5 +101,6 @@ export function UserDetailToJSONTyped(
     id: value['id'],
     screenName: value['screenName'],
     accountLinks: (value['accountLinks'] as Array<any>).map(AccountLinkToJSON),
+    isAdmin: value['isAdmin'],
   }
 }

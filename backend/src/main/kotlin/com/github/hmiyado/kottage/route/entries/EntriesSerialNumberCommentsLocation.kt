@@ -9,8 +9,10 @@ import com.github.hmiyado.kottage.route.Router
 import com.github.hmiyado.kottage.route.allowMethods
 import com.github.hmiyado.kottage.route.users.UsersLocation
 import com.github.hmiyado.kottage.route.users.findUser
+import com.github.hmiyado.kottage.route.users.isAdmin
 import com.github.hmiyado.kottage.service.entries.EntriesCommentsService
 import com.github.hmiyado.kottage.service.users.UsersService
+import com.github.hmiyado.kottage.service.users.admins.AdminsService
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
@@ -22,6 +24,7 @@ import com.github.hmiyado.kottage.openapi.models.Comment as OpenApiComment
 class EntriesSerialNumberCommentsLocation(
     private val usersService: UsersService,
     private val entriesCommentsService: EntriesCommentsService,
+    private val adminsService: AdminsService,
 ) : Router {
     override fun addRoute(route: Route) {
         with(OpenApi(route)) {
@@ -29,7 +32,7 @@ class EntriesSerialNumberCommentsLocation(
                 val serialNumber = call.entriesSerialNumberCommentsGetSerialNumber()
                 val limit = call.entriesSerialNumberCommentsGetLimit()
                 val offset = call.entriesSerialNumberCommentsGetOffset()
-                val page = entriesCommentsService.getComments(serialNumber, limit, offset)
+                val page = entriesCommentsService.getComments(serialNumber, limit, offset, call.isAdmin(adminsService))
                 call.respond(page.toOpenApiComments())
             }
 
@@ -55,6 +58,7 @@ fun Comment.toOpenApiComment(): OpenApiComment =
         body = body,
         createdAt = createdAt,
         author = with(UsersLocation) { author?.toResponseUser() },
+        hidden = hidden,
     )
 
 fun Page<Comment>.toOpenApiComments() =

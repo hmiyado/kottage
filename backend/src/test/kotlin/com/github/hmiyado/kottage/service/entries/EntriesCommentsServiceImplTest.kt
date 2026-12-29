@@ -48,8 +48,8 @@ class EntriesCommentsServiceImplTest : DescribeSpec() {
             it("should return comments for all entry") {
                 val totalCount = 100L
                 val comments = (1..20).map { Comment(id = 1, entrySerialNumber = it.toLong()) }
-                every { entryCommentRepository.getTotalComments(null) } returns totalCount
-                every { entryCommentRepository.getComments(null, any(), any()) } returns comments
+                every { entryCommentRepository.getTotalComments(null, false) } returns totalCount
+                every { entryCommentRepository.getComments(null, any(), any(), false) } returns comments
                 val actual = service.getComments(null, null, null)
                 actual shouldBe Page(totalCount, comments)
             }
@@ -57,8 +57,8 @@ class EntriesCommentsServiceImplTest : DescribeSpec() {
                 val totalCount = 100L
                 val comments = (1..20).map { Comment(id = it.toLong()) }
                 every { entryRepository.getEntry(1) } returns Entry()
-                every { entryCommentRepository.getTotalComments(1) } returns totalCount
-                every { entryCommentRepository.getComments(1, any(), any()) } returns comments
+                every { entryCommentRepository.getTotalComments(1, false) } returns totalCount
+                every { entryCommentRepository.getComments(1, any(), any(), false) } returns comments
                 val actual = service.getComments(1, null, null)
                 actual shouldBe Page(totalCount, comments)
             }
@@ -68,10 +68,18 @@ class EntriesCommentsServiceImplTest : DescribeSpec() {
                 val offset = 5L
                 val comments = (1..limit).map { Comment(id = it + offset) }
                 every { entryRepository.getEntry(1) } returns Entry()
-                every { entryCommentRepository.getTotalComments(1) } returns totalCount
-                every { entryCommentRepository.getComments(1, limit, offset) } returns comments
+                every { entryCommentRepository.getTotalComments(1, false) } returns totalCount
+                every { entryCommentRepository.getComments(1, limit, offset, false) } returns comments
                 val actual = service.getComments(1, limit, offset)
                 actual shouldBe Page(totalCount, comments)
+            }
+            it("should return comments including hidden ones when includeHidden is true") {
+                val comments = listOf(Comment(id = 1), Comment(id = 2, hidden = true))
+                every { entryRepository.getEntry(1) } returns Entry()
+                every { entryCommentRepository.getTotalComments(1, true) } returns 2
+                every { entryCommentRepository.getComments(1, any(), any(), true) } returns comments
+                val actual = service.getComments(1, null, null, includeHidden = true)
+                actual shouldBe Page(2, comments)
             }
             it("should return comments with max limit") {
                 val totalCount = 100L
@@ -79,12 +87,13 @@ class EntriesCommentsServiceImplTest : DescribeSpec() {
                 val offset = 5L
                 val comments = (1..20).map { Comment(id = it + offset) }
                 every { entryRepository.getEntry(1) } returns Entry()
-                every { entryCommentRepository.getTotalComments(1) } returns totalCount
+                every { entryCommentRepository.getTotalComments(1, false) } returns totalCount
                 every {
                     entryCommentRepository.getComments(
                         1,
                         EntriesCommentsService.MAX_LIMIT,
                         offset,
+                        false,
                     )
                 } returns comments
                 val actual = service.getComments(1, limit, offset)
@@ -135,6 +144,25 @@ class EntriesCommentsServiceImplTest : DescribeSpec() {
                         service.addComment(1, "", "", null)
                     }
                 exception.parameters shouldBe listOf("name", "body")
+            }
+        }
+
+        describe("setCommentHidden") {
+            it("should return the updated comment") {
+                val expected = Comment(id = 10, hidden = true)
+                every { entryRepository.getEntry(1) } returns Entry()
+                every { entryCommentRepository.updateCommentHidden(1, 10, true) } returns expected
+                service.setCommentHidden(1, 10, true) shouldBe expected
+            }
+            it("should throw when no such entry") {
+                every { entryRepository.getEntry(1) } returns null
+                shouldThrow<EntriesService.NoSuchEntryException> { service.setCommentHidden(1, 10, true) }
+                verify(exactly = 0) { entryCommentRepository.updateCommentHidden(any(), any(), any()) }
+            }
+            it("should throw when no such comment") {
+                every { entryRepository.getEntry(1) } returns Entry()
+                every { entryCommentRepository.updateCommentHidden(1, 10, true) } returns null
+                shouldThrow<EntriesCommentsService.NoSuchCommentException> { service.setCommentHidden(1, 10, true) }
             }
         }
 
