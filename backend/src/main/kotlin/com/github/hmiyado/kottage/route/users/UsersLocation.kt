@@ -13,6 +13,7 @@ import com.github.hmiyado.kottage.repository.oauth.OauthGoogleRepository
 import com.github.hmiyado.kottage.route.Router
 import com.github.hmiyado.kottage.route.allowMethods
 import com.github.hmiyado.kottage.service.users.UsersService
+import com.github.hmiyado.kottage.service.users.admins.AdminsService
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.appendPathSegments
@@ -32,6 +33,7 @@ import com.github.hmiyado.kottage.openapi.models.User as ResponseUser
 class UsersLocation(
     private val usersService: UsersService,
     private val googleRepository: OauthGoogleRepository,
+    private val adminsService: AdminsService,
 ) : Router {
     override fun addRoute(route: Route) {
         with(OpenApi(route)) {
@@ -97,6 +99,7 @@ class UsersLocation(
                         }
                     return@map AccountLink(service, tokens.any { it.issuer == expectedIssuer })
                 },
+            isAdmin = adminsService.isAdmin(id),
         )
     }
 
@@ -108,4 +111,11 @@ class UsersLocation(
 fun ApplicationCall.findUser(usersService: UsersService): User? {
     val (userId) = sessions.get<UserSession>() ?: return null
     return usersService.getUser(userId)
+}
+
+fun ApplicationCall.isAdmin(adminsService: AdminsService): Boolean {
+    val session = sessions.get<UserSession>() ?: return false
+    // Public routes do not go through the authentication plugin, so expiresAt must be checked here.
+    if (session.expiresAt < System.currentTimeMillis()) return false
+    return adminsService.isAdmin(session.id)
 }

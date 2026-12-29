@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "hidden": {
+      "description": "true to hide this comment, false to show it again",
+      "type": "boolean",
+      "example": true
+    }
+  },
+  "required": [
+    "hidden"
+  ]
+}

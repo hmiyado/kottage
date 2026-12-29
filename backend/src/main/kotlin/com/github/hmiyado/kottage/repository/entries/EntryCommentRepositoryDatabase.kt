@@ -8,24 +8,23 @@ import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.jdbc.Query
+import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 class EntryCommentRepositoryDatabase : EntryCommentRepository {
-    override fun getTotalComments(entrySerialNumber: Long?): Long =
+    override fun getTotalComments(
+        entrySerialNumber: Long?,
+        includeHidden: Boolean,
+    ): Long =
         transaction {
-            Comments
-                .let {
-                    if (entrySerialNumber == null) {
-                        it.selectAll()
-                    } else {
-                        it.selectAll().where { Comments.entry eq entrySerialNumber }
-                    }
-                }.count()
+            selectComments(entrySerialNumber, includeHidden).count()
         }
 
     override fun getComment(
@@ -44,16 +43,11 @@ class EntryCommentRepositoryDatabase : EntryCommentRepository {
         entrySerialNumber: Long?,
         limit: Long,
         offset: Long,
+        includeHidden: Boolean,
     ): List<Comment> =
         transaction {
-            Comments
-                .let {
-                    if (entrySerialNumber == null) {
-                        it.selectAll()
-                    } else {
-                        it.selectAll().where { Comments.entry eq entrySerialNumber }
-                    }
-                }.limit(limit.toInt())
+            selectComments(entrySerialNumber, includeHidden)
+                .limit(limit.toInt())
                 .offset(offset)
                 .orderBy(Comments.createdAt, SortOrder.DESC)
                 .map { it.toComment() }
@@ -77,6 +71,18 @@ class EntryCommentRepositoryDatabase : EntryCommentRepository {
             inserted.resultedValues?.first()?.toComment() ?: throw IllegalStateException("no comment is created")
         }
 
+    override fun updateCommentHidden(
+        entrySerialNumber: Long,
+        commentId: Long,
+        hidden: Boolean,
+    ): Comment? =
+        transaction {
+            Comments.update({ (Comments.entry eq entrySerialNumber) and (Comments.id eq commentId) }) {
+                it[Comments.hidden] = hidden
+            }
+            getComment(entrySerialNumber, commentId)
+        }
+
     override fun deleteComment(
         entrySerialNumber: Long,
         commentId: Long,
@@ -86,6 +92,20 @@ class EntryCommentRepositoryDatabase : EntryCommentRepository {
                 (entry eq entrySerialNumber) and (id eq commentId)
             }
         }
+    }
+
+    private fun selectComments(
+        entrySerialNumber: Long?,
+        includeHidden: Boolean,
+    ): Query {
+        val query = Comments.selectAll()
+        if (entrySerialNumber != null) {
+            query.andWhere { Comments.entry eq entrySerialNumber }
+        }
+        if (!includeHidden) {
+            query.andWhere { Comments.hidden eq false }
+        }
+        return query
     }
 
     private fun ResultRow.toComment() =
@@ -107,5 +127,6 @@ class EntryCommentRepositoryDatabase : EntryCommentRepository {
                             }
                         }
                 },
+            hidden = get(Comments.hidden),
         )
 }

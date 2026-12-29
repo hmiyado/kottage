@@ -26,10 +26,17 @@ class EntriesSerialNumberCommentsCommentIdLocation(
                 entriesCommentsService.removeComment(serialNumber, commentId, user)
                 call.respond(HttpStatusCode.OK)
             }
+
+            entriesSerialNumberCommentsCommentIdPatch { (hidden), _ ->
+                val serialNumber = call.entriesSerialNumberCommentsCommentIdPatchSerialNumber()
+                val commentId = call.entriesSerialNumberCommentsCommentIdPatchCommentId()
+                val comment = entriesCommentsService.setCommentHidden(serialNumber, commentId, hidden)
+                call.respond(HttpStatusCode.OK, comment.toOpenApiComment())
+            }
         }
 
         route.options(Paths.entriesSerialNumberCommentsCommentIdDelete) {
-            call.response.allowMethods(HttpMethod.Options, HttpMethod.Delete)
+            call.response.allowMethods(HttpMethod.Options, HttpMethod.Delete, HttpMethod.Patch)
         }
     }
 

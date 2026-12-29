@@ -63,6 +63,12 @@ export interface Comment {
    * @memberof Comment
    */
   author?: User
+  /**
+   * true if an admin hides this comment. Hidden comments are returned only to admins.
+   * @type {boolean}
+   * @memberof Comment
+   */
+  hidden: boolean
 }
 
 /**
@@ -78,6 +84,7 @@ export function instanceOfComment(value: object): value is Comment {
   if (!('name' in value) || value['name'] === undefined) return false
   if (!('body' in value) || value['body'] === undefined) return false
   if (!('createdAt' in value) || value['createdAt'] === undefined) return false
+  if (!('hidden' in value) || value['hidden'] === undefined) return false
   return true
 }
 
@@ -99,6 +106,7 @@ export function CommentFromJSONTyped(
     body: json['body'],
     createdAt: new Date(json['createdAt']),
     author: json['author'] == null ? undefined : UserFromJSON(json['author']),
+    hidden: json['hidden'],
   }
 }
 
@@ -121,5 +129,6 @@ export function CommentToJSONTyped(
     body: value['body'],
     createdAt: value['createdAt'].toISOString(),
     author: UserToJSON(value['author']),
+    hidden: value['hidden'],
   }
 }

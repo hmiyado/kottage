@@ -17,6 +17,7 @@ import type {
   Admin,
   AdminsGetResponse,
   Comment,
+  CommentPatchRequest,
   Comments,
   CommentsPostRequest,
   Entries,
@@ -43,6 +44,8 @@ import {
   AdminsGetResponseToJSON,
   CommentFromJSON,
   CommentToJSON,
+  CommentPatchRequestFromJSON,
+  CommentPatchRequestToJSON,
   CommentsFromJSON,
   CommentsToJSON,
   CommentsPostRequestFromJSON,
@@ -98,6 +101,12 @@ export interface EntriesPostOperationRequest {
 export interface EntriesSerialNumberCommentsCommentIdDeleteRequest {
   serialNumber: number
   commentId: number
+}
+
+export interface EntriesSerialNumberCommentsCommentIdPatchRequest {
+  serialNumber: number
+  commentId: number
+  commentPatchRequest: CommentPatchRequest
 }
 
 export interface EntriesSerialNumberCommentsGetRequest {
@@ -359,6 +368,82 @@ export class DefaultApi extends runtime.BaseAPI {
       requestParameters,
       initOverrides,
     )
+  }
+
+  /**
+   * hide or show a comment
+   */
+  async entriesSerialNumberCommentsCommentIdPatchRaw(
+    requestParameters: EntriesSerialNumberCommentsCommentIdPatchRequest,
+    initOverrides?: RequestInit | runtime.InitOverrideFunction,
+  ): Promise<runtime.ApiResponse<Comment>> {
+    if (requestParameters['serialNumber'] == null) {
+      throw new runtime.RequiredError(
+        'serialNumber',
+        'Required parameter "serialNumber" was null or undefined when calling entriesSerialNumberCommentsCommentIdPatch().',
+      )
+    }
+
+    if (requestParameters['commentId'] == null) {
+      throw new runtime.RequiredError(
+        'commentId',
+        'Required parameter "commentId" was null or undefined when calling entriesSerialNumberCommentsCommentIdPatch().',
+      )
+    }
+
+    if (requestParameters['commentPatchRequest'] == null) {
+      throw new runtime.RequiredError(
+        'commentPatchRequest',
+        'Required parameter "commentPatchRequest" was null or undefined when calling entriesSerialNumberCommentsCommentIdPatch().',
+      )
+    }
+
+    const queryParameters: any = {}
+
+    const headerParameters: runtime.HTTPHeaders = {}
+
+    headerParameters['Content-Type'] = 'application/json'
+
+    let urlPath = `/entries/{serialNumber}/comments/{commentId}`
+    urlPath = urlPath.replace(
+      `{${'serialNumber'}}`,
+      encodeURIComponent(String(requestParameters['serialNumber'])),
+    )
+    urlPath = urlPath.replace(
+      `{${'commentId'}}`,
+      encodeURIComponent(String(requestParameters['commentId'])),
+    )
+
+    const response = await this.request(
+      {
+        path: urlPath,
+        method: 'PATCH',
+        headers: headerParameters,
+        query: queryParameters,
+        body: CommentPatchRequestToJSON(
+          requestParameters['commentPatchRequest'],
+        ),
+      },
+      initOverrides,
+    )
+
+    return new runtime.JSONApiResponse(response, (jsonValue) =>
+      CommentFromJSON(jsonValue),
+    )
+  }
+
+  /**
+   * hide or show a comment
+   */
+  async entriesSerialNumberCommentsCommentIdPatch(
+    requestParameters: EntriesSerialNumberCommentsCommentIdPatchRequest,
+    initOverrides?: RequestInit | runtime.InitOverrideFunction,
+  ): Promise<Comment> {
+    const response = await this.entriesSerialNumberCommentsCommentIdPatchRaw(
+      requestParameters,
+      initOverrides,
+    )
+    return await response.value()
   }
 
   /**

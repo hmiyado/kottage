@@ -10,12 +10,14 @@ describe('convertCommentToProps', () => {
       body: 'body',
       createdAt: new Date('2021-11-23T14:31:20+0000'),
       entrySerialNumber: 2,
+      hidden: false,
     }
     const actual = convertCommentToProps(openapiComment)
     expect(actual).toStrictEqual({
       name: 'name',
       body: 'body',
       createdAt: '2021-11-23T23:31:20+09:00',
+      hidden: false,
     })
   })
 })

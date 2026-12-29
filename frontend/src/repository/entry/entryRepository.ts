@@ -27,7 +27,7 @@ const deleteEntry = async (serialNumber: number) => {
 const createComment = async (
   serialNumber: number,
   name: string,
-  body: string
+  body: string,
 ) => {
   return KottageClient.entriesSerialNumberCommentsPost({
     serialNumber,
@@ -42,6 +42,18 @@ const fetchComments = async (serialNumber: number) => {
   return KottageClient.entriesSerialNumberCommentsGet({ serialNumber })
 }
 
+const setCommentHidden = async (
+  serialNumber: number,
+  commentId: number,
+  hidden: boolean,
+) => {
+  return KottageClient.entriesSerialNumberCommentsCommentIdPatch({
+    serialNumber,
+    commentId,
+    commentPatchRequest: { hidden },
+  })
+}
+
 const EntryRepository = {
   createEntry,
   getEntries,
@@ -49,6 +61,7 @@ const EntryRepository = {
   deleteEntry,
   createComment,
   fetchComments,
+  setCommentHidden,
 }
 
 export default EntryRepository

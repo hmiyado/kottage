@@ -6,6 +6,7 @@ models/AccountLink.ts
 models/Admin.ts
 models/AdminsGetResponse.ts
 models/Comment.ts
+models/CommentPatchRequest.ts
 models/Comments.ts
 models/CommentsPostRequest.ts
 models/Entries.ts

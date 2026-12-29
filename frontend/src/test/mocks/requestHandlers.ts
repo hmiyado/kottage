@@ -92,6 +92,7 @@ export const requestHandlers = [
         id: 1,
         screenName: 'signIn',
         accountLinks: [],
+        isAdmin: false,
       },
       {
         status: 201,
@@ -104,6 +105,7 @@ export const requestHandlers = [
         id: 1,
         screenName: 'users-current',
         accountLinks: [],
+        isAdmin: false,
       },
       {
         status: 200,
@@ -116,6 +118,7 @@ export const requestHandlers = [
         id: 1,
         screenName: 'signUp',
         accountLinks: [],
+        isAdmin: false,
       },
       { status: 201 },
     )

@@ -30,6 +30,54 @@
       }
     ]
   },
+  "patch": {
+    "summary": "hide or show a comment",
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "./commentPatchRequest.json"
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "the updated comment",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../../../../../model/comment.json"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "for example, path parameter or request body is invalid"
+      },
+      "401": {
+        "description": "not signed in as an admin"
+      },
+      "403": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../../../../../model/error/error403.json"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "no such entry or comment"
+      }
+    },
+    "security": [
+      {
+        "admin": []
+      }
+    ]
+  },
   "parameters": [
     {
       "name": "serialNumber",

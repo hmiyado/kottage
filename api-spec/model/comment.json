@@ -27,6 +27,11 @@
     },
     "author": {
       "$ref": "./user.json"
+    },
+    "hidden": {
+      "type": "boolean",
+      "description": "true if an admin hides this comment. Hidden comments are returned only to admins.",
+      "example": false
     }
   },
   "required": [
@@ -34,6 +39,7 @@
     "entrySerialNumber",
     "name",
     "body",
-    "createdAt"
+    "createdAt",
+    "hidden"
   ]
 }

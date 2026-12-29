@@ -7,11 +7,15 @@ import com.github.hmiyado.kottage.repository.entries.EntryCommentRepository
 import com.github.hmiyado.kottage.repository.entries.EntryRepository
 
 interface EntriesCommentsService {
+    /**
+     * hidden comments are returned and counted only if [includeHidden] is true.
+     */
     @Throws(EntriesService.NoSuchEntryException::class)
     fun getComments(
         entrySerialNumber: Long?,
         limit: Long?,
         offset: Long?,
+        includeHidden: Boolean = false,
     ): Page<Comment>
 
     @Throws(EntriesService.NoSuchEntryException::class)
@@ -32,6 +36,13 @@ interface EntriesCommentsService {
         commentId: Long,
         user: User,
     )
+
+    @Throws(EntriesService.NoSuchEntryException::class, NoSuchCommentException::class)
+    fun setCommentHidden(
+        entrySerialNumber: Long,
+        commentId: Long,
+        hidden: Boolean,
+    ): Comment
 
     companion object {
         const val DEFAULT_LIMIT = 20L
@@ -58,6 +69,7 @@ class EntriesCommentsServiceImpl(
         entrySerialNumber: Long?,
         limit: Long?,
         offset: Long?,
+        includeHidden: Boolean,
     ): Page<Comment> {
         val actualLimit = minOf(limit ?: EntriesCommentsService.DEFAULT_LIMIT, EntriesCommentsService.MAX_LIMIT)
         val actualOffset = offset ?: EntriesCommentsService.DEFAULT_OFFSET
@@ -66,9 +78,9 @@ class EntriesCommentsServiceImpl(
             entryRepository.getEntry(entrySerialNumber) ?: throw EntriesService.NoSuchEntryException(entrySerialNumber)
         }
 
-        val comments = entryCommentRepository.getComments(entrySerialNumber, actualLimit, actualOffset)
+        val comments = entryCommentRepository.getComments(entrySerialNumber, actualLimit, actualOffset, includeHidden)
         return Page(
-            totalCount = entryCommentRepository.getTotalComments(entrySerialNumber),
+            totalCount = entryCommentRepository.getTotalComments(entrySerialNumber, includeHidden),
             items = comments,
         )
     }
@@ -81,6 +93,16 @@ class EntriesCommentsServiceImpl(
     ): Comment {
         entryRepository.getEntry(entrySerialNumber) ?: throw EntriesService.NoSuchEntryException(entrySerialNumber)
         return entryCommentRepository.createComment(entrySerialNumber, name, body, author?.id)
+    }
+
+    override fun setCommentHidden(
+        entrySerialNumber: Long,
+        commentId: Long,
+        hidden: Boolean,
+    ): Comment {
+        entryRepository.getEntry(entrySerialNumber) ?: throw EntriesService.NoSuchEntryException(entrySerialNumber)
+        return entryCommentRepository.updateCommentHidden(entrySerialNumber, commentId, hidden)
+            ?: throw EntriesCommentsService.NoSuchCommentException(commentId)
     }
 
     override fun removeComment(
