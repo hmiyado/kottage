@@ -12,7 +12,7 @@ import { SWRConfig, useSWRConfig } from 'swr'
 import CommentList from './commentlist'
 import EntryRepository from '../../../../repository/entry/entryRepository'
 import UserRepository from '../../../../repository/user/userRepository'
-import { Comment } from '../../../../repository/openapi/generated'
+import { Comment, Comments } from '../../../../repository/openapi/generated'
 
 vi.mock('../../../../repository/entry/entryRepository', () => ({
   default: { fetchComments: vi.fn(), setCommentHidden: vi.fn() },
@@ -49,11 +49,29 @@ function SignOutButton() {
   )
 }
 
+function SignInButton() {
+  const { mutate } = useSWRConfig()
+  return (
+    <button
+      onClick={() => mutate('currentUser', user(true), { revalidate: false })}
+    >
+      sign in
+    </button>
+  )
+}
+
+function ReloadUserButton() {
+  const { mutate } = useSWRConfig()
+  return <button onClick={() => mutate('currentUser')}>reload user</button>
+}
+
 const renderList = () =>
   act(async () => {
     render(
       <SWRConfig value={{ suspense: true, provider: () => new Map() }}>
         <SignOutButton />
+        <SignInButton />
+        <ReloadUserButton />
         <Suspense fallback={null}>
           <CommentList entrySerialNumber={1} />
         </Suspense>
@@ -129,5 +147,36 @@ describe('CommentList', () => {
     expect(screen.queryByText('body2')).toBeNull()
     expect(screen.queryByText('非表示にする')).toBeNull()
     expect(fetchComments.mock.calls.length).toBeGreaterThan(calls)
+  })
+
+  test('should refetch as an admin when signed in during the first fetch', async () => {
+    current.mockRejectedValue(new Error('401'))
+    let resolveFirst: (v: Comments) => void = () => {}
+    fetchComments.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveFirst = resolve
+      }),
+    )
+    await renderList()
+    await act(async () => {
+      fireEvent.click(screen.getByText('sign in'))
+    })
+    await act(async () => {
+      resolveFirst({ totalCount: 1, items: [comment(1, false)] })
+    })
+    expect(await screen.findByText('body2')).toBeTruthy()
+    expect(fetchComments).toHaveBeenLastCalledWith(1, 100)
+  })
+
+  test('should not treat the user as an admin after the session expires', async () => {
+    current.mockResolvedValueOnce(user(true))
+    current.mockRejectedValue(new Error('401'))
+    await renderList()
+    await screen.findByText('body2')
+    await act(async () => {
+      fireEvent.click(screen.getByText('reload user'))
+    })
+    await waitFor(() => expect(screen.queryByText('body2')).toBeNull())
+    expect(screen.queryByText('非表示にする')).toBeNull()
   })
 })

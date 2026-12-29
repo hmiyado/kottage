@@ -1,7 +1,7 @@
 import { convertCommentToProps } from '../comment/comment'
 import CommentComponent from '../comment/comment'
 import CommentForm from '../commentform/commentform'
-import { Suspense, useEffect, useRef } from 'react'
+import { Suspense, useEffect } from 'react'
 import EntryRepository from '../../../../repository/entry/entryRepository'
 import UserRepository from '../../../../repository/user/userRepository'
 import useSWR from 'swr'
@@ -12,45 +12,54 @@ const styles = {
   formContainer: ['border-t-1 border-border pt-[14px]'].join(' '),
 }
 
+// 非表示のコメントで一覧が埋まると、公開中のコメントが管理者から見えなくなる。
+// それを避けるため、管理者にはサーバーの上限まで取得する
+const adminCommentsLimit = 100
+
 export default function CommentList({
   entrySerialNumber,
 }: {
   entrySerialNumber: number
 }): React.JSX.Element {
   // UserContext はアカウントのパネルを開くまで空なので、ここでも取得する
-  const { data: currentUser } = useSWR('currentUser', UserRepository.current, {
-    suspense: false,
-    shouldRetryOnError: false,
-    revalidateOnFocus: false,
-    revalidateOnReconnect: false,
-  })
-  const isAdmin = currentUser?.isAdmin ?? false
+  const { data: currentUser, error: currentUserError } = useSWR(
+    'currentUser',
+    UserRepository.current,
+    {
+      suspense: false,
+      shouldRetryOnError: false,
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+    },
+  )
+  // セッションが切れて取得に失敗しても、SWR は前のデータを残す
+  const isAdmin = !currentUserError && (currentUser?.isAdmin ?? false)
 
-  const { data: fetchedComments, mutate: mutateComments } = useSWR(
+  const { data: fetched, mutate: mutateComments } = useSWR(
     `GET entries/${entrySerialNumber}/comments`,
-    () => EntryRepository.fetchComments(entrySerialNumber),
+    async () => ({
+      comments: await EntryRepository.fetchComments(
+        entrySerialNumber,
+        isAdmin ? adminCommentsLimit : undefined,
+      ),
+      fetchedAsAdmin: isAdmin,
+    }),
     {
       shouldRetryOnError: false,
     },
   )
-  const comments = fetchedComments ?? {
-    totalCount: 0,
-    items: [],
-  }
-  const items = comments.items
+  const items = (fetched?.comments.items ?? [])
     // ログアウトした直後の、取得し直す前の一覧にも出さない
     .filter((comment) => isAdmin || !comment.hidden)
     .sort((a, b) => a.id - b.id)
 
-  // 一覧の内容は管理者かどうかで変わるので、切り替わったら取得し直す
-  const previousIsAdmin = useRef(isAdmin)
+  // 一覧の内容は管理者かどうかで変わるので、取得したときと違えば取得し直す
+  const fetchedAsAdmin = fetched?.fetchedAsAdmin
   useEffect(() => {
-    if (previousIsAdmin.current === isAdmin) {
-      return
+    if (fetchedAsAdmin !== undefined && fetchedAsAdmin !== isAdmin) {
+      mutateComments()
     }
-    previousIsAdmin.current = isAdmin
-    mutateComments()
-  }, [isAdmin, mutateComments])
+  }, [fetchedAsAdmin, isAdmin, mutateComments])
 
   const changeHidden = async (commentId: number, hidden: boolean) => {
     const updated = await EntryRepository.setCommentHidden(
@@ -62,7 +71,12 @@ export default function CommentList({
       (current) =>
         current && {
           ...current,
-          items: current.items.map((v) => (v.id === updated.id ? updated : v)),
+          comments: {
+            ...current.comments,
+            items: current.comments.items.map((v) =>
+              v.id === updated.id ? updated : v,
+            ),
+          },
         },
       { revalidate: false },
     )

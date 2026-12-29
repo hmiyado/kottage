@@ -38,8 +38,8 @@ const createComment = async (
   })
 }
 
-const fetchComments = async (serialNumber: number) => {
-  return KottageClient.entriesSerialNumberCommentsGet({ serialNumber })
+const fetchComments = async (serialNumber: number, limit?: number) => {
+  return KottageClient.entriesSerialNumberCommentsGet({ serialNumber, limit })
 }
 
 const setCommentHidden = async (
