@@ -30,7 +30,7 @@ kottage/
 - **Karate**: E2E API testing
 
 ### Frontend (Next.js)
-- **Next.js 14**: React framework with App Router
+- **Next.js 14**: React framework with Pages Router (`src/pages/`)
 - **TypeScript**: Type safety
 - **Tailwind CSS**: Styling
 - **Vitest**: Testing framework
@@ -125,5 +125,5 @@ When running with Docker Compose:
 - Database migrations are handled by Flyway
 
 For detailed documentation:
-- Backend: See `backend/README.md` and `backend/CLAUDE.md`
-- Frontend: See `frontend/README.md` and `frontend/CLAUDE.md`
+- Backend: See `backend/README.md` and `backend/AGENTS.md`
+- Frontend: See `frontend/README.md` and `frontend/AGENTS.md`

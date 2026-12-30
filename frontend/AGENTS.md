@@ -1,10 +1,10 @@
-# CLAUDE.md
+# Frontend
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for coding agents working in `frontend/`. See `../AGENTS.md` for repository-wide rules.
 
 ## Project Overview
 
-This is the frontend for "kottage" - a Japanese blog platform built with Next.js 15, React 19, and TypeScript. The application uses a component-based architecture with a clear separation between pieces (atomic components), plurals (composite components), and presentation layers.
+This is the frontend for "kottage" - a Japanese blog platform built with Next.js, React, and TypeScript. The application uses a component-based architecture with a clear separation between pieces (atomic components), plurals (composite components), and presentation layers.
 
 ## Development Commands
 
@@ -70,13 +70,13 @@ The codebase follows a hierarchical component architecture:
 - **pieces/**: Atomic components (buttons, text fields, avatars)
 - **plurals/**: Composite components that combine pieces (forms, lists, menus)
 - **presentation/**: High-level page components
-- **template/**: Layout components (headers, footers, column layouts)
+- **plurals/template/**: Layout components (headers, footers, column layouts)
 
 ### Key Technologies
 
-- **Next.js 16**: React framework with App Router
-- **React 19**: UI library with Suspense and concurrent features
-- **TypeScript 7**: Type safety with strict configuration (native `tsc` CLI)
+- **Next.js**: React framework with Pages Router (`src/pages/`)
+- **React**: UI library with Suspense and concurrent features
+- **TypeScript**: Type safety with strict configuration (native `tsc` CLI)
 - **Tailwind CSS**: Utility-first CSS framework with custom design tokens
 - **Vitest**: Testing framework with jsdom environment
 - **SWR**: Data fetching with suspense support
@@ -104,7 +104,7 @@ The codebase follows a hierarchical component architecture:
 
 ### Backend Integration
 
-The project includes a Git submodule (`kottage/`) containing the backend API specification. The frontend generates its TypeScript client from this specification.
+The TypeScript client is generated from `../api-spec/`, which the backend also uses. Do not edit `src/repository/openapi/generated/` by hand.
 
 ### Development Workflow
 

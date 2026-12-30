@@ -1,6 +1,6 @@
-# CLAUDE.md
+# Backend
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for coding agents working in `backend/`. See `../AGENTS.md` for repository-wide rules.
 
 ## Development Commands
 
@@ -53,7 +53,7 @@ sh ./scripts/publish-docker-image.sh
 
 # Deploy infrastructure (from infra/ directory)
 cd infra && make plan    # Preview changes
-cd infra && make apply   # Deploy changes
+cd infra && make apply   # Deploy changes (run by a human)
 ```
 
 ## Architecture Overview
@@ -63,7 +63,7 @@ kottage". The application follows a layered architecture with dependency injecti
 
 ### Core Technologies
 
-- **Ktor 3.2.3**: Web framework with Netty server
+- **Ktor**: Web framework with Netty server
 - **Exposed**: Database ORM with flyway migrations
 - **Koin**: Dependency injection
 - **kotlinx.serialization**: JSON serialization
@@ -111,7 +111,7 @@ kottage". The application follows a layered architecture with dependency injecti
 **Infrastructure**:
 
 - Terraform configuration in `infra/` for AWS deployment
-- Lambda functions for HTTP proxy and log parsing
+- The app runs as a container image on Lambda behind API Gateway; `infra/modules/lambda-functions/kottage-log` handles logs
 - Docker support with health checks
 
 **Code Generation**:
