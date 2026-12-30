@@ -5,6 +5,7 @@ import com.github.hmiyado.kottage.model.Page
 import com.github.hmiyado.kottage.model.User
 import com.github.hmiyado.kottage.repository.entries.EntryCommentRepository
 import com.github.hmiyado.kottage.repository.entries.EntryRepository
+import java.time.ZonedDateTime
 
 interface EntriesCommentsService {
     /**
@@ -24,6 +25,7 @@ interface EntriesCommentsService {
         name: String,
         body: String,
         author: User?,
+        ipAddress: String?,
     ): Comment
 
     @Throws(
@@ -44,10 +46,16 @@ interface EntriesCommentsService {
         hidden: Boolean,
     ): Comment
 
+    /**
+     * clear IP addresses of comments older than [IP_ADDRESS_RETENTION_DAYS], and return the number of cleared comments.
+     */
+    fun clearExpiredIpAddresses(now: ZonedDateTime = ZonedDateTime.now()): Int
+
     companion object {
         const val DEFAULT_LIMIT = 20L
         const val MAX_LIMIT = 100L
         const val DEFAULT_OFFSET = 0L
+        const val IP_ADDRESS_RETENTION_DAYS = 90L
     }
 
     data class NoSuchCommentException(
@@ -90,9 +98,10 @@ class EntriesCommentsServiceImpl(
         name: String,
         body: String,
         author: User?,
+        ipAddress: String?,
     ): Comment {
         entryRepository.getEntry(entrySerialNumber) ?: throw EntriesService.NoSuchEntryException(entrySerialNumber)
-        return entryCommentRepository.createComment(entrySerialNumber, name, body, author?.id)
+        return entryCommentRepository.createComment(entrySerialNumber, name, body, author?.id, ipAddress)
     }
 
     override fun setCommentHidden(
@@ -119,4 +128,9 @@ class EntriesCommentsServiceImpl(
         }
         entryCommentRepository.deleteComment(entrySerialNumber, comment.id)
     }
+
+    override fun clearExpiredIpAddresses(now: ZonedDateTime): Int =
+        entryCommentRepository.clearIpAddressesCreatedBefore(
+            now.minusDays(EntriesCommentsService.IP_ADDRESS_RETENTION_DAYS),
+        )
 }

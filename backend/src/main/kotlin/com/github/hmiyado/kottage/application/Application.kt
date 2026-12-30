@@ -11,6 +11,7 @@ import com.github.hmiyado.kottage.application.plugins.csrf.csrf
 import com.github.hmiyado.kottage.application.plugins.defaultHeaders
 import com.github.hmiyado.kottage.application.plugins.hook.requestHook
 import com.github.hmiyado.kottage.application.plugins.initializeKoinModules
+import com.github.hmiyado.kottage.application.plugins.lambda.scheduledEvents
 import com.github.hmiyado.kottage.application.plugins.sessions
 import com.github.hmiyado.kottage.application.plugins.statuspages.statusPages
 import com.github.hmiyado.kottage.repository.connectDatabaseWithoutMigration
@@ -68,6 +69,7 @@ fun Application.main() {
         oidcGoogle(this@main.get(), this@main.get(), this@main.get(), this@main.get(), this@main.get())
     }
     sessions()
+    scheduledEvents()
     clientSession()
     csrf()
     routing()

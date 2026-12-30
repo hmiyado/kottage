@@ -1,6 +1,7 @@
 package com.github.hmiyado.kottage.route.entries
 
 import com.github.hmiyado.kottage.application.contentNegotiation
+import com.github.hmiyado.kottage.application.plugins.lambda.LAMBDA_REQUEST_CONTEXT_HEADER
 import com.github.hmiyado.kottage.application.plugins.statuspages.ErrorFactory
 import com.github.hmiyado.kottage.application.plugins.statuspages.OpenApiStatusPageRouter
 import com.github.hmiyado.kottage.helper.AuthorizationHelper
@@ -24,6 +25,7 @@ import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.install
 import io.ktor.server.plugins.statuspages.StatusPages
@@ -163,7 +165,7 @@ class EntriesSerialNumberCommentsLocationTest : DescribeSpec() {
                     val body = "body"
                     val user = User(id = 1)
                     val comment = Comment(id = 1, body = body, author = user)
-                    every { entriesCommentsService.addComment(1, name, body, user) } returns comment
+                    every { entriesCommentsService.addComment(1, name, body, user, "203.0.113.5") } returns comment
 
                     val response =
                         client.post(Paths.entriesSerialNumberCommentsPost.assignPathParams(1)) {
@@ -174,6 +176,8 @@ class EntriesSerialNumberCommentsLocationTest : DescribeSpec() {
                                     put("body", body)
                                 }.toString(),
                             )
+                            header(LAMBDA_REQUEST_CONTEXT_HEADER, """{"http":{"sourceIp":"203.0.113.5"}}""")
+                            header(HttpHeaders.XForwardedFor, "198.51.100.1")
                             authorizeAsUserAndAdmin(authorizationHelper, user)
                         }
                     response shouldHaveStatus HttpStatusCode.Created
@@ -187,7 +191,7 @@ class EntriesSerialNumberCommentsLocationTest : DescribeSpec() {
                     val name = "name"
                     val body = "body"
                     val comment = Comment(id = 1, body = body, author = null)
-                    every { entriesCommentsService.addComment(1, name, body, null) } returns comment
+                    every { entriesCommentsService.addComment(1, name, body, null, any()) } returns comment
 
                     val response =
                         client.post(Paths.entriesSerialNumberCommentsPost.assignPathParams(1)) {

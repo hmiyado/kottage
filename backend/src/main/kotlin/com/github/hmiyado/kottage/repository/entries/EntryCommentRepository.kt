@@ -1,6 +1,7 @@
 package com.github.hmiyado.kottage.repository.entries
 
 import com.github.hmiyado.kottage.model.Comment
+import java.time.ZonedDateTime
 
 interface EntryCommentRepository {
     /**
@@ -35,6 +36,7 @@ interface EntryCommentRepository {
         name: String,
         body: String,
         userId: Long?,
+        ipAddress: String?,
     ): Comment
 
     /**
@@ -50,4 +52,9 @@ interface EntryCommentRepository {
         entrySerialNumber: Long,
         commentId: Long,
     )
+
+    /**
+     * clear IP addresses of comments created before [threshold], and return the number of cleared comments.
+     */
+    fun clearIpAddressesCreatedBefore(threshold: ZonedDateTime): Int
 }

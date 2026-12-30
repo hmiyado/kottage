@@ -12,4 +12,5 @@ object Comments : LongIdTable() {
     val entry = reference("entry", Entries, onDelete = ReferenceOption.CASCADE, onUpdate = ReferenceOption.NO_ACTION)
     val author = optReference("author", Users, onDelete = ReferenceOption.CASCADE, onUpdate = ReferenceOption.NO_ACTION)
     val hidden = bool("hidden").default(false)
+    val ipAddress = varchar("ipAddress", 45).nullable()
 }
