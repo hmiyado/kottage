@@ -2,6 +2,7 @@ package com.github.hmiyado.kottage.repository.entries
 
 import com.github.hmiyado.kottage.model.Comment
 import com.github.hmiyado.kottage.model.User
+import java.time.ZonedDateTime
 
 class EntryCommentRepositoryMemory : EntryCommentRepository {
     private val comments = (1..10).map { Comment(id = it.toLong()) }
@@ -28,6 +29,7 @@ class EntryCommentRepositoryMemory : EntryCommentRepository {
         name: String,
         body: String,
         userId: Long?,
+        ipAddress: String?,
     ): Comment =
         Comment(
             body = body,
@@ -48,4 +50,6 @@ class EntryCommentRepositoryMemory : EntryCommentRepository {
         commentId: Long,
     ) {
     }
+
+    override fun clearIpAddressesCreatedBefore(threshold: ZonedDateTime): Int = 0
 }

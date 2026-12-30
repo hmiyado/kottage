@@ -1,0 +1,1 @@
+ALTER TABLE Comments ADD ipAddress VARCHAR(45) NULL;

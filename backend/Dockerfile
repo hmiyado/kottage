@@ -33,6 +33,9 @@ ENV AWS_LWA_READINESS_CHECK_PATH=/api/v1/health
 # JVMの初期化がLambdaのINITフェーズ (10秒制限) を超えても、最初のinvokeに
 # 処理を持ち越せるようにする。
 ENV AWS_LWA_ASYNC_INIT=true
+# HTTP以外のイベント（EventBridge Schedulerによる直接呼び出し）をPOSTするパス。
+# アプリ側の SCHEDULED_EVENTS_PATH (ScheduledEvents.kt) と一致させる。
+ENV AWS_LWA_PASS_THROUGH_PATH=/events
 
 WORKDIR /app/bin
 CMD ["./kottage"]

@@ -20,6 +20,7 @@ import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.just
 import io.mockk.verify
+import java.time.ZonedDateTime
 
 class EntriesCommentsServiceImplTest : DescribeSpec() {
     @MockK
@@ -112,8 +113,8 @@ class EntriesCommentsServiceImplTest : DescribeSpec() {
                 val user = User()
                 val expected = Comment(body = body, author = user)
                 every { entryRepository.getEntry(1) } returns Entry()
-                every { entryCommentRepository.createComment(1, name, body, user.id) } returns expected
-                val actual = service.addComment(1, name, body, user)
+                every { entryCommentRepository.createComment(1, name, body, user.id, "203.0.113.5") } returns expected
+                val actual = service.addComment(1, name, body, user, "203.0.113.5")
                 actual shouldBe expected
             }
             it("should add comment without user") {
@@ -121,13 +122,13 @@ class EntriesCommentsServiceImplTest : DescribeSpec() {
                 val body = "body"
                 val expected = Comment(body = body, author = null)
                 every { entryRepository.getEntry(1) } returns Entry()
-                every { entryCommentRepository.createComment(1, name, body, null) } returns expected
-                val actual = service.addComment(1, name, body, null)
+                every { entryCommentRepository.createComment(1, name, body, null, null) } returns expected
+                val actual = service.addComment(1, name, body, null, null)
                 actual shouldBe expected
             }
             it("should throw not found entry exception") {
                 every { entryRepository.getEntry(any()) } returns null
-                shouldThrow<EntriesService.NoSuchEntryException> { service.addComment(100, "name", "body", User()) }
+                shouldThrow<EntriesService.NoSuchEntryException> { service.addComment(100, "name", "body", User(), null) }
             }
             it("should throw illegal parameters exception when name is invalid") {
                 every { entryRepository.getEntry(1) } returns Entry()
@@ -137,13 +138,24 @@ class EntriesCommentsServiceImplTest : DescribeSpec() {
                         "",
                         "",
                         null,
+                        null,
                     )
                 } throws InvalidParametersException(listOf("name", "body"))
                 val exception =
                     shouldThrow<InvalidParametersException> {
-                        service.addComment(1, "", "", null)
+                        service.addComment(1, "", "", null, null)
                     }
                 exception.parameters shouldBe listOf("name", "body")
+            }
+        }
+
+        describe("clearExpiredIpAddresses") {
+            it("should clear IP addresses of comments created more than 90 days ago") {
+                val now = ZonedDateTime.parse("2026-12-30T00:00:00Z")
+                every {
+                    entryCommentRepository.clearIpAddressesCreatedBefore(ZonedDateTime.parse("2026-10-01T00:00:00Z"))
+                } returns 3
+                service.clearExpiredIpAddresses(now) shouldBe 3
             }
         }
 

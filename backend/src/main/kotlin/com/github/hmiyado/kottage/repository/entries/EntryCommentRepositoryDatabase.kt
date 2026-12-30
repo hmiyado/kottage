@@ -8,6 +8,8 @@ import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.isNotNull
+import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.jdbc.Query
 import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
@@ -58,6 +60,7 @@ class EntryCommentRepositoryDatabase : EntryCommentRepository {
         name: String,
         body: String,
         userId: Long?,
+        ipAddress: String?,
     ): Comment =
         transaction {
             val inserted =
@@ -67,6 +70,7 @@ class EntryCommentRepositoryDatabase : EntryCommentRepository {
                     it[createdAt] = ZonedDateTime.now().withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime()
                     it[Comments.body] = body
                     it[author] = userId?.let { EntityID(userId, Users) }
+                    it[Comments.ipAddress] = ipAddress
                 }
             inserted.resultedValues?.first()?.toComment() ?: throw IllegalStateException("no comment is created")
         }
@@ -93,6 +97,14 @@ class EntryCommentRepositoryDatabase : EntryCommentRepository {
             }
         }
     }
+
+    override fun clearIpAddressesCreatedBefore(threshold: ZonedDateTime): Int =
+        transaction {
+            val utcThreshold = threshold.withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime()
+            Comments.update({ (Comments.createdAt less utcThreshold) and Comments.ipAddress.isNotNull() }) {
+                it[ipAddress] = null
+            }
+        }
 
     private fun selectComments(
         entrySerialNumber: Long?,

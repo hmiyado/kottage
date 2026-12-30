@@ -1,5 +1,6 @@
 package com.github.hmiyado.kottage.route.entries
 
+import com.github.hmiyado.kottage.application.plugins.lambda.sourceIpAddress
 import com.github.hmiyado.kottage.model.Comment
 import com.github.hmiyado.kottage.model.Page
 import com.github.hmiyado.kottage.openapi.Paths
@@ -39,7 +40,7 @@ class EntriesSerialNumberCommentsLocation(
             entriesSerialNumberCommentsPost { (name, body) ->
                 val user = call.findUser(usersService)
                 val serialNumber = call.entriesSerialNumberCommentsGetSerialNumber()
-                val comment = entriesCommentsService.addComment(serialNumber, name, body, user)
+                val comment = entriesCommentsService.addComment(serialNumber, name, body, user, call.request.sourceIpAddress())
                 call.respond(HttpStatusCode.Created, comment.toOpenApiComment())
             }
         }
