@@ -12,7 +12,7 @@ kotlin = "2.5.0"
 [libraries]
 logback = { module = "ch.qos.logback:logback-classic", version = "1.6.8" }
 javaJwt = { module = "com.auth0:java-jwt", version = "4.6.2" }
-jwksRsaJava = { module = "com.auth0:jwks-rsa", version = "0.24.2" }
+jwksRsaJava = { module = "com.auth0:jwks-rsa", version = "0.24.3" }
 ktorServerNetty = { module = "io.ktor:ktor-server-netty", version.ref = "ktor" }
 ktorTest = { module = "io.ktor:ktor-server-test-host", version.ref = "ktor" }
 ktorAuth = { module = "io.ktor:ktor-server-auth", version.ref = "ktor" }
