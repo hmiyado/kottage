@@ -42,8 +42,6 @@ $ ./gradlew karate:test # run on local
 ### publish
 
 ```shell
-# publish image
-$ sh ./scripts/publish-docker-image.sh
 # publish infra
 $ cd infra & make apply
 ```

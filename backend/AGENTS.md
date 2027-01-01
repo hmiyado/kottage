@@ -48,9 +48,6 @@ sh ./scripts/run-on-docker.sh
 ### Deployment
 
 ```sh
-# Build and publish Docker image
-sh ./scripts/publish-docker-image.sh
-
 # Deploy infrastructure (from infra/ directory)
 cd infra && make plan    # Preview changes
 cd infra && make apply   # Deploy changes (run by a human)
