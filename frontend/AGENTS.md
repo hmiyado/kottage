@@ -42,12 +42,6 @@ pnpm start       # Start production server
 pnpm lint        # Run Oxlint
 ```
 
-Linting uses [Oxlint](https://oxc.rs/) with the rules configured in
-`.oxlintrc.json` (mirroring the previous `eslint-config-next` setup). The
-`@next/eslint-plugin-next` and `eslint-plugin-react` packages are loaded as
-Oxlint JS plugins via the `next-compat` and `react-compat` aliases to cover the
-rules Oxlint does not implement natively.
-
 ### API Client Generation
 
 ```bash
@@ -101,18 +95,6 @@ The codebase follows a hierarchical component architecture:
 - **tailwind.config.js**: Custom spacing and font size scales
 - **vitest.config.mts**: Test configuration with React and native Vite `resolve.tsconfigPaths`
 - **.oxlintrc.json**: Oxlint configuration (nextjs/react/import/jsx-a11y/typescript rules)
-
-### Backend Integration
-
-The TypeScript client is generated from `../api-spec/`, which the backend also uses. Do not edit `src/repository/openapi/generated/` by hand.
-
-### Development Workflow
-
-1. Use different TypeScript configurations for development and production
-2. Run concurrent Next.js and TypeScript checking during development
-3. Generate API clients from OpenAPI specifications
-4. Use Hygen templates for consistent component creation
-5. Lint both CSS modules and TypeScript code
 
 ### Testing Strategy
 
