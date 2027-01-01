@@ -43,5 +43,5 @@ $ ./gradlew karate:test # run on local
 
 ```shell
 # publish infra
-$ cd infra & make apply
+$ cd infra && make apply
 ```
