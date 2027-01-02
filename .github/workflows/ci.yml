@@ -26,10 +26,12 @@ jobs:
           filters: |
             backend:
               - 'backend/**'
+              - 'api-spec/**'
               - '.github/workflows/**'
               - 'mise.toml'
             frontend:
               - 'frontend/**'
+              - 'api-spec/**'
               - '.github/workflows/**'
               - 'mise.toml'
 
