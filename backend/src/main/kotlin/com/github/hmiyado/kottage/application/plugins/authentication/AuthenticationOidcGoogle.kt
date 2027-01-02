@@ -36,13 +36,12 @@ fun AuthenticationConfig.oidcGoogle(
                     // Ktor already appended a `state` built from nonceManager.newNonce() to
                     // `parameters` before this interceptor runs; it is replaced here with a
                     // self-contained, HMAC-signed token carrying what the callback needs
-                    // (redirectUrl / userId / OIDC nonce), since a server-side map keyed by the
+                    // (userId / OIDC nonce), since a server-side map keyed by the
                     // old opaque state cannot survive the authorize and callback requests landing
                     // on two different Lambda execution environments.
                     val oidcNonce = generateNonce()
                     val preOauthState =
                         PreOauthState(
-                            redirectUrl = it.queryParameters["redirectUrl"] ?: oauthGoogle.defaultRedirectUrl,
                             userId =
                                 it.call.sessions
                                     .get<UserSession>()
