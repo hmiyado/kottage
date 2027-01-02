@@ -126,19 +126,10 @@ resource "aws_lambda_function" "kottage_app" {
       MYSQL_PASSWORD = var.mysql_password
       MYSQL_SSL_MODE = var.mysql_ssl_mode
 
-      # 起動時にマイグレーションを実行する。フェーズ3で分離「できる」ようにはしたが、
-      # Lambdaで分離を実際に使う手段が無いため、ここでは起動時実行を選ぶ
-      # （経緯と他案との比較は migration-plan.md の 8.3）。
-      #
-      # 分離側の当初案は「マイグレーション用LambdaをOIDCでinvoke」だったが、Lambdaの
-      # 実行モデルはランタイムAPIに応答し続けるプロセスであり、実行して終了するCLIを
-      # そのままでは動かせない。falseのまま切り替えると、スキーマ変更が二度と適用され
-      # なくなる方が危険。
-      #
-      # コストは許容できる。実測のコールドスタートは6.0秒で、Flywayが履歴テーブルを
-      # 確認するだけの往復は相対的に小さい。同時コールドスタートもFlywayがロックを
-      # 取るため安全に直列化される。
-      RUN_MIGRATION_ON_STARTUP = "true"
+      # マイグレーションは起動時ではなく、デプロイ時にdelivery.ymlが1回だけ実行する。
+      # 起動時に実行すると、Flywayのロックを持ったまま実行環境が凍結されることがあり、
+      # ロックが外れるまで後続の環境がすべて起動できなくなる。
+      RUN_MIGRATION_ON_STARTUP = "false"
 
       # 【重要】EC2の.envに設定されている値と完全に同一でなければならない。
       # 異なるとフェーズ8の切替時点で全ユーザーがログアウトされる。

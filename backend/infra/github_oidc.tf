@@ -121,6 +121,8 @@ resource "aws_iam_role_policy" "github_actions_lambda_deploy" {
           "lambda:GetFunction",
           # `aws lambda publish-version` で新バージョンを発行する。
           "lambda:PublishVersion",
+          # `aws lambda invoke` で新バージョンにマイグレーションを実行させる。
+          "lambda:InvokeFunction",
           # `aws lambda update-alias` で "live" エイリアスの向き先を切り替える。
           "lambda:UpdateAlias"
         ],

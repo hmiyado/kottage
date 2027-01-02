@@ -157,6 +157,27 @@ jobs:
             --query 'Version' --output text)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      # 切り替えの前に、新バージョンのコードでマイグレーションを実行する。
+      # アプリが失敗を返しても `aws lambda invoke` は成功するため、応答の本文で判定する。
+      # Lambdaのtimeout (29秒) を超えるマイグレーションは、ここでは完了できない。
+      - name: Run database migrations on the new version
+        env:
+          LAMBDA_VERSION: ${{ steps.lambda-version.outputs.version }}
+        run: |
+          aws lambda wait published-version-active \
+            --function-name kottage_app \
+            --qualifier "${LAMBDA_VERSION}"
+          aws lambda invoke \
+            --function-name kottage_app \
+            --qualifier "${LAMBDA_VERSION}" \
+            --cli-binary-format raw-in-base64-out \
+            --payload '{"task":"migrate"}' \
+            response.json
+          if ! jq -e '.migrated == true' response.json > /dev/null; then
+            echo "::error::Migration failed. See the CloudWatch logs of kottage_app."
+            exit 1
+          fi
+
       # API Gatewayが実際に呼び出すのは"live"エイリアスのみ。ここで初めて
       # 本番トラフィックが新バージョンへ切り替わる。ロールバックは、このエイリアスを
       # 前のバージョンに戻す `aws lambda update-alias` で即時に行える。

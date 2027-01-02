@@ -49,7 +49,7 @@ fun initializeDatabase(databaseConfiguration: DatabaseConfiguration) {
  * `initializeDatabase` above establishes the connection as a side effect of building the
  * `Migration`/Flyway instance. When startup migrations are disabled (`RUN_MIGRATION_ON_STARTUP`,
  * see Lambda migration phase3), the app still needs a working Exposed connection to serve
- * requests even though migrations are run separately (see CliEntrypoint's `migrate` subcommand).
+ * requests even though migrations are run separately (see TASK_MIGRATE in ScheduledEvents.kt).
  */
 fun connectDatabaseWithoutMigration(databaseConfiguration: DatabaseConfiguration) {
     when (databaseConfiguration) {

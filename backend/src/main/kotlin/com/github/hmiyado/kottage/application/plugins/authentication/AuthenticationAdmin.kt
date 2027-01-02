@@ -9,30 +9,32 @@ import io.ktor.server.auth.session
 import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
 
+/** Creates the configured admin user if it doesn't exist. Accesses the DB. */
+fun ensureAdmin(
+    usersService: UsersService,
+    adminsService: AdminsService,
+    authenticationConfiguration: AuthenticationConfiguration,
+) {
+    val (adminName, adminPassword) = authenticationConfiguration.adminCredential
+    val user =
+        usersService.getUserByScreenName(adminName) ?: run {
+            try {
+                usersService.createUser(adminName, adminPassword)
+            } catch (e: UsersService.DuplicateScreenNameException) {
+                // If duplicate, retrieve the existing user (race condition scenario)
+                usersService.getUserByScreenName(adminName)
+                    ?: throw IllegalStateException("Admin user should exist but not found", e)
+            }
+        }
+    if (!adminsService.isAdmin(user.id)) {
+        adminsService.addAdmin(user)
+    }
+}
+
 fun AuthenticationConfig.admin(
     usersService: UsersService,
     adminsService: AdminsService,
-    authenticationConfiguration: AuthenticationConfiguration? = null,
 ) {
-    authenticationConfiguration?.adminCredential?.let { (adminName, adminPassword) ->
-        // Check if admin user exists, create only if not exists
-        val user =
-            usersService.getUserByScreenName(adminName) ?: run {
-                // create admin user if there is no admin
-                try {
-                    usersService.createUser(adminName, adminPassword)
-                } catch (e: UsersService.DuplicateScreenNameException) {
-                    // If duplicate, retrieve the existing user (race condition scenario)
-                    usersService.getUserByScreenName(adminName)
-                        ?: throw IllegalStateException("Admin user should exist but not found", e)
-                }
-            }
-        if (adminsService.isAdmin(user.id)) {
-            return@let
-        }
-        adminsService.addAdmin(user)
-    }
-
     session<UserSession>(name = "admin") {
         validate {
             val session = this.sessions.get<UserSession>() ?: return@validate null

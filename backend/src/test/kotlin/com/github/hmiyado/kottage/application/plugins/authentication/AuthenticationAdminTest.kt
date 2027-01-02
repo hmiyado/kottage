@@ -5,7 +5,6 @@ import com.github.hmiyado.kottage.model.User
 import com.github.hmiyado.kottage.service.users.UsersService
 import com.github.hmiyado.kottage.service.users.admins.AdminsService
 import io.kotest.core.spec.style.DescribeSpec
-import io.ktor.server.auth.AuthenticationConfig
 import io.ktor.server.auth.UserPasswordCredential
 import io.mockk.MockKAnnotations
 import io.mockk.Runs
@@ -22,13 +21,10 @@ class AuthenticationAdminTest : DescribeSpec() {
     @MockK
     private lateinit var adminsService: AdminsService
 
-    @MockK
-    private lateinit var authenticationConfig: AuthenticationConfig
-
     init {
         beforeTest {
             MockKAnnotations.init(this@AuthenticationAdminTest, relaxUnitFun = true)
-            clearMocks(usersService, adminsService, authenticationConfig)
+            clearMocks(usersService, adminsService)
         }
 
         describe("admin initialization") {
@@ -48,7 +44,7 @@ class AuthenticationAdminTest : DescribeSpec() {
                 // Mock: Add admin
                 every { adminsService.addAdmin(newAdmin) } just Runs
 
-                authenticationConfig.admin(usersService, adminsService, authConfig)
+                ensureAdmin(usersService, adminsService, authConfig)
 
                 verify(exactly = 1) { usersService.getUserByScreenName(adminName) }
                 verify(exactly = 1) { usersService.createUser(adminName, adminPassword) }
@@ -67,7 +63,7 @@ class AuthenticationAdminTest : DescribeSpec() {
                 // Mock: User is already admin
                 every { adminsService.isAdmin(existingAdmin.id) } returns true
 
-                authenticationConfig.admin(usersService, adminsService, authConfig)
+                ensureAdmin(usersService, adminsService, authConfig)
 
                 verify(exactly = 1) { usersService.getUserByScreenName(adminName) }
                 verify(exactly = 0) { usersService.createUser(any(), any()) }
@@ -88,21 +84,11 @@ class AuthenticationAdminTest : DescribeSpec() {
                 // Mock: Add admin
                 every { adminsService.addAdmin(existingUser) } just Runs
 
-                authenticationConfig.admin(usersService, adminsService, authConfig)
+                ensureAdmin(usersService, adminsService, authConfig)
 
                 verify(exactly = 1) { usersService.getUserByScreenName(adminName) }
                 verify(exactly = 0) { usersService.createUser(any(), any()) }
                 verify(exactly = 1) { adminsService.addAdmin(existingUser) }
-            }
-
-            it("should handle null authentication configuration") {
-                // No authentication configuration provided
-                authenticationConfig.admin(usersService, adminsService, null)
-
-                // Should not attempt to create or check user
-                verify(exactly = 0) { usersService.getUserByScreenName(any()) }
-                verify(exactly = 0) { usersService.createUser(any(), any()) }
-                verify(exactly = 0) { adminsService.addAdmin(any()) }
             }
 
             it("should handle duplicate screenName exception during admin creation") {
@@ -123,7 +109,7 @@ class AuthenticationAdminTest : DescribeSpec() {
                 // Mock: Add admin
                 every { adminsService.addAdmin(existingAdmin) } just Runs
 
-                authenticationConfig.admin(usersService, adminsService, authConfig)
+                ensureAdmin(usersService, adminsService, authConfig)
 
                 verify(exactly = 2) { usersService.getUserByScreenName(adminName) }
                 verify(exactly = 1) { usersService.createUser(adminName, adminPassword) }

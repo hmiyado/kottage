@@ -43,4 +43,5 @@ val repositoryModule =
             }
         }
         single { OauthGoogleRepository(get()) }
+        factory { Migration(get()) }
     }
