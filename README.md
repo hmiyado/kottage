@@ -1,129 +1,86 @@
-# Kottage Monorepo
+# Kottage
 
-A full-stack blog application with Kotlin backend and Next.js frontend.
+Kottage is a personal blog application with a Kotlin/Ktor API and a Next.js frontend.
 
-## Project Structure
+## Repository layout
 
-```text
-kottage/
-├── backend/                 # Kotlin Ktor API (kottage-server)
-│   ├── build.gradle.kts
-│   ├── src/
-│   └── ...
-├── frontend/               # Next.js React application (kottage-front)
-│   ├── package.json
-│   ├── src/
-│   └── ...
-├── api-spec/               # OpenAPI specifications (shared contract for backend/frontend)
-├── docker-compose.yml     # Docker setup
-├── package.json          # Root package.json for scripts
-└── README.md
+- [`backend/`](backend/) contains the API, database migrations, and the Docker Compose stack for local development.
+- [`frontend/`](frontend/) contains the web app.
+- [`api-spec/`](api-spec/) contains the shared OpenAPI definition used to generate backend and frontend code.
+
+## Prerequisites
+
+Use [mise](https://mise.jdx.dev/) to install and activate the tool versions defined in [`mise.toml`](mise.toml).
+Install pnpm and use the version declared in the root [`package.json`](package.json).
+The backend's Gradle dependency versions are defined in [`backend/gradle/libs.versions.toml`](backend/gradle/libs.versions.toml).
+The local API and database stack requires Docker with the Compose plugin.
+
+```sh
+mise install node java
+pnpm install --frozen-lockfile
 ```
 
-## Technology Stack
+## Local development
 
-### Backend (Kotlin)
-- **Ktor 3.2.3**: Web framework with Netty server
-- **Exposed**: Database ORM with flyway migrations
-- **Koin**: Dependency injection
-- **TiDB Serverless**: Primary database (MySQL-compatible)
-- **Karate**: E2E API testing
+Run the commands below from the repository root.
 
-### Frontend (Next.js)
-- **Next.js 14**: React framework with Pages Router (`src/pages/`)
-- **TypeScript**: Type safety
-- **Tailwind CSS**: Styling
-- **Vitest**: Testing framework
+### Backend
 
-## Getting Started
+On first setup, copy the sample environment files for local Docker Compose.
 
-### Prerequisites
-
-- Node.js 23+ (see frontend/.nvmrc)
-- JDK 21+
-- Docker & Docker Compose (recommended)
-
-### Development with Docker
-
-```bash
-# Start all services (recommended)
-npm run docker:up
-
-# Stop all services
-npm run docker:down
+```sh
+cp backend/.ci.env backend/.env
+cp backend/.ci.db-env backend/.db-env
 ```
 
-### Local Development
+Build and start the API and MySQL.
 
-```bash
-# Install dependencies
-npm install
-
-# Start both backend and frontend
-npm run dev
-
-# Start backend only (requires Java 21+)
-npm run dev:backend
-
-# Start frontend only (requires Node.js 23+)
-npm run dev:frontend
+```sh
+(cd backend && sh ./scripts/run-on-docker.sh)
 ```
 
-### Building
+The API is available at <http://localhost:8080>. Check its readiness at
+<http://localhost:8080/api/v1/health>. Local MySQL listens on port 3306.
 
-```bash
-# Build both projects
-npm run build
+Stop the stack when you're done.
 
-# Build backend only
-npm run build:backend
-
-# Build frontend only
-npm run build:frontend
+```sh
+(cd backend && docker compose down)
 ```
 
-### Testing
+### Frontend
 
-```bash
-# Run all tests
-npm test
+Start the development server in a separate terminal.
 
-# Run backend tests
-npm run test:backend
-
-# Run frontend tests
-npm run test:frontend
+```sh
+(cd frontend && pnpm dev)
 ```
 
-### Code Quality
+Open <http://localhost:3000>. The development frontend connects to the local API on port 8080 by default.
 
-```bash
-# Lint all code
-npm run lint
+## Build and check
 
-# Format all code
-npm run format
+Run these commands from the repository root after installing dependencies.
+
+### Backend checks
+
+```sh
+(cd backend && ./gradlew installDist)
+(cd backend && ./gradlew ktlintCheck)
+(cd backend && ./gradlew test)
 ```
 
-## Services
+The full backend test suite requires a running API and database.
+See the `backend_test` job in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the test setup.
+To run only the unit tests, use `(cd backend && ./gradlew test -x karate:test)`.
 
-When running with Docker Compose:
+### Frontend checks
 
-- **Backend API**: <http://localhost:8080>
-- **Frontend**: <http://localhost:3000>
-- **MySQL (dev)**: localhost:3306
+```sh
+(cd frontend && pnpm build)
+(cd frontend && pnpm lint)
+(cd frontend && CI=true pnpm test)
+```
 
-**Production:**
-- **Database**: TiDB Serverless (cloud-hosted)
-
-## Development Notes
-
-- The backend uses Kotlin with Ktor framework (not Spring Boot)
-- The frontend is built with Next.js and TypeScript
-- Authentication supports Google OIDC and admin basic auth
-- API specifications are defined using OpenAPI
-- Database migrations are handled by Flyway
-
-For detailed documentation:
-- Backend: See `backend/README.md` and `backend/AGENTS.md`
-- Frontend: See `frontend/README.md` and `frontend/AGENTS.md`
+See [`backend/AGENTS.md`](backend/AGENTS.md) and [`frontend/AGENTS.md`](frontend/AGENTS.md)
+for module-specific commands, and [`AGENTS.md`](AGENTS.md) for repository-wide guidance.
