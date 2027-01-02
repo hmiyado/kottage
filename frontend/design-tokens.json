@@ -1,0 +1,357 @@
+{
+  "$description": "標準のデザインと違う値だけを書く。書いていない値は標準のまま。理由と条件の確認は DESIGN.md にある。",
+  "$extensions": {
+    "ruri-kohaku": {
+      "service": "kottage",
+      "based-on": "0.14.0"
+    }
+  },
+  "override": {
+    "color": {
+      "bg": {
+        "$type": "color",
+        "$value": "#ffffff",
+        "$description": "個性: 原稿の紙の白"
+      },
+      "surface-2": {
+        "$type": "color",
+        "$value": "#f1f5fe",
+        "$description": "個性: 背景と組にした淡い青。コードの背景など",
+        "$extensions": {
+          "ruri-kohaku": {
+            "code-name": "surface-muted"
+          }
+        }
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#dfe8fe",
+        "$description": "個性: 背景と組にした淡い青"
+      },
+      "control-border": {
+        "$type": "color",
+        "$value": "#778bbe",
+        "$description": "個性: 背景と組にした青。入力欄と副ボタンの輪郭",
+        "$extensions": {
+          "ruri-kohaku": {
+            "code-name": "border-strong"
+          }
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#152146",
+        "$description": "個性: 面の色に合わせた濃紺"
+      },
+      "text-sub": {
+        "$type": "color",
+        "$value": "#46588d",
+        "$description": "個性: 面の色に合わせた紺。日付と引用",
+        "$extensions": {
+          "ruri-kohaku": {
+            "code-name": "text-muted"
+          }
+        }
+      },
+      "accent-fill": {
+        "$type": "color",
+        "$value": "#eedd77",
+        "$description": "使い方: 紺を帯と見出しに使うため、主要ボタンを黄にして見分ける",
+        "$extensions": {
+          "ruri-kohaku": {
+            "code-name": "accent"
+          }
+        }
+      },
+      "accent-fill-hover": {
+        "$type": "color",
+        "$value": "#d7c660",
+        "$description": "使い方: 黄の主要ボタンにマウスを載せたときの面",
+        "$extensions": {
+          "ruri-kohaku": {
+            "code-name": "accent-hover"
+          }
+        }
+      },
+      "on-accent-fill": {
+        "$type": "color",
+        "$value": "#0a1332",
+        "$description": "使い方: 黄の面に載せる濃紺の文字",
+        "$extensions": {
+          "ruri-kohaku": {
+            "code-name": "on-accent"
+          }
+        }
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#b42318",
+        "$description": "個性: 面の色に合わせた赤。削除など破壊的な操作の文字と枠線"
+      },
+      "status": {
+        "error": {
+          "$type": "color",
+          "$value": "#b42318",
+          "$description": "個性: danger と同じ値。失敗を伝える文字",
+          "$extensions": {
+            "ruri-kohaku": {
+              "code-name": "danger"
+            }
+          }
+        }
+      }
+    },
+    "font": {
+      "family": {
+        "mono": {
+          "$type": "fontFamily",
+          "$value": "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, monospace",
+          "$description": "個性: 原稿に見えるよう、数値だけでなく本文にも使う",
+          "$extensions": {
+            "ruri-kohaku": {
+              "code-name": "font-mono"
+            }
+          }
+        },
+        "sans": {
+          "$type": "fontFamily",
+          "$value": "system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif",
+          "$description": "個性: 見出しに使い、等幅の本文と区別する",
+          "$extensions": {
+            "ruri-kohaku": {
+              "code-name": "font-sans"
+            }
+          }
+        }
+      },
+      "size": {
+        "base": {
+          "$type": "dimension",
+          "$value": "16px",
+          "$description": "使い方: 長い文章を続けて読む"
+        },
+        "lg": {
+          "$type": "dimension",
+          "$value": "18px",
+          "$description": "使い方: 本文の16pxと区別する。本文中の h3・h4 とサイト名"
+        },
+        "2xl": {
+          "$type": "dimension",
+          "$value": "28px",
+          "$description": "使い方: 記事の題名を本文中の見出しと区別する。狭い画面の値は DESIGN.md にある"
+        }
+      },
+      "lineHeight": {
+        "base": {
+          "$type": "number",
+          "$value": 1.9,
+          "$description": "使い方: 長い文章を続けて読む"
+        },
+        "tight": {
+          "$type": "number",
+          "$value": 1.4,
+          "$description": "使い方: 折り返した見出しを読みやすくする"
+        }
+      }
+    },
+    "radius": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$description": "個性: 角を硬めにする。文中のコードと読み込み中の面"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "6px",
+        "$description": "個性: 角を硬めにする。ボタン、入力欄、コードブロック、パネル"
+      }
+    },
+    "space": {
+      "page-max-width": {
+        "$type": "dimension",
+        "$value": "1088px",
+        "$description": "使い方: 本文の左に日付の列、右上にアバターを置く。左右の内余白を含む"
+      }
+    },
+    "theme-dark": {
+      "color": {
+        "bg": {
+          "$type": "color",
+          "$value": "#0a1332",
+          "$description": "個性: 明るい表示と同じ青みの濃紺"
+        },
+        "surface-2": {
+          "$type": "color",
+          "$value": "#152146"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#24325e"
+        },
+        "control-border": {
+          "$type": "color",
+          "$value": "#778bbe",
+          "$description": "個性: 明るい表示と同じ値"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#f1f5fe"
+        },
+        "text-sub": {
+          "$type": "color",
+          "$value": "#9fb0dd"
+        },
+        "accent": {
+          "$type": "color",
+          "$value": "#eedd77",
+          "$description": "個性: 濃紺の背景の上で、リンクとフォーカスの輪郭を見分けやすくする。明るい表示は標準のまま",
+          "$extensions": {
+            "ruri-kohaku": {
+              "code-name": ["link", "focus"]
+            }
+          }
+        },
+        "accent-fill": {
+          "$type": "color",
+          "$value": "#eedd77",
+          "$description": "使い方: 明るい表示と同じ値"
+        },
+        "accent-fill-hover": {
+          "$type": "color",
+          "$value": "#d7c660",
+          "$description": "使い方: 明るい表示と同じ値"
+        },
+        "on-accent-fill": {
+          "$type": "color",
+          "$value": "#0a1332",
+          "$description": "使い方: 明るい表示と同じ値"
+        },
+        "danger": {
+          "$type": "color",
+          "$value": "#f97066"
+        },
+        "status-error": {
+          "$type": "color",
+          "$value": "#f97066"
+        }
+      }
+    }
+  },
+  "extend": {
+    "color": {
+      "kottage-band": {
+        "$type": "color",
+        "$value": "#3a4b7c",
+        "$description": "個性: ヘッダーとフッターの帯。ほかの面には使わない",
+        "$extensions": {
+          "ruri-kohaku": {
+            "code-name": "band"
+          }
+        }
+      },
+      "kottage-on-band": {
+        "$type": "color",
+        "$value": "#ffffff",
+        "$description": "個性: 帯の上の文字。帯の外では使わない",
+        "$extensions": {
+          "ruri-kohaku": {
+            "code-name": "on-band"
+          }
+        }
+      },
+      "kottage-focus-on-band": {
+        "$type": "color",
+        "$value": "#eedd77",
+        "$description": "個性: 帯の上のフォーカスの輪郭。帯の外では、アバターの二重の輪郭だけに使う",
+        "$extensions": {
+          "ruri-kohaku": {
+            "code-name": "focus-on-band"
+          }
+        }
+      },
+      "kottage-heading": {
+        "$type": "color",
+        "$value": "#3a4b7c",
+        "$description": "個性: 見出しの文字と、添える # 。本文には使わない",
+        "$extensions": {
+          "ruri-kohaku": {
+            "code-name": "heading"
+          }
+        }
+      },
+      "kottage-marker": {
+        "$type": "color",
+        "$value": "#eedd77",
+        "$description": "個性: 最新記事の題名に引く線。ほかの強調には使わない",
+        "$extensions": {
+          "ruri-kohaku": {
+            "code-name": "marker"
+          }
+        }
+      },
+      "kottage-link-visited": {
+        "$type": "color",
+        "$value": "#5669a0",
+        "$description": "使い方: 記事とコメントの本文にある、訪問済みのリンク。操作のリンクには使わない",
+        "$extensions": {
+          "ruri-kohaku": {
+            "code-name": "link-visited"
+          }
+        }
+      },
+      "kottage-text-disabled": {
+        "$type": "color",
+        "$value": "#9fb0dd",
+        "$description": "個性: 無効なボタンと、押せないページ送りの文字。読ませる文字には使わない",
+        "$extensions": {
+          "ruri-kohaku": {
+            "code-name": "text-disabled"
+          }
+        }
+      }
+    },
+    "font": {
+      "size": {
+        "kottage-button": {
+          "$type": "dimension",
+          "$value": "14px",
+          "$description": "使い方: ボタン、入力欄のラベル、ナビゲーション、コードブロック。本文には使わない"
+        }
+      },
+      "lineHeight": {
+        "kottage-note": {
+          "$type": "number",
+          "$value": 1.7,
+          "$description": "使い方: コードブロックと、日付などの補足。本文には使わない"
+        }
+      }
+    },
+    "space": {
+      "kottage-content-max-width": {
+        "$type": "dimension",
+        "$value": "640px",
+        "$description": "使い方: 日付の列を除いた、本文の列の最大幅。ページ全体の幅には使わない"
+      }
+    },
+    "theme-dark": {
+      "color": {
+        "kottage-heading": {
+          "$type": "color",
+          "$value": "#dfe8fe"
+        },
+        "kottage-marker": {
+          "$type": "color",
+          "$value": "#3a4b7c"
+        },
+        "kottage-link-visited": {
+          "$type": "color",
+          "$value": "#bcac4c"
+        },
+        "kottage-text-disabled": {
+          "$type": "color",
+          "$value": "#5669a0"
+        }
+      }
+    }
+  }
+}

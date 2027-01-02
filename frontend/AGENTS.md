@@ -90,6 +90,8 @@ The codebase follows a hierarchical component architecture:
 
 - **tsconfig.json**: TypeScript configuration (switches between dev/production; `pnpm ts` targets `tsconfig.dev.json` directly)
 - **next.config.js**: Next.js configuration with i18n (Japanese locale) and `experimental.useTypeScriptCli`
+- **DESIGN.md**: Design rules, and how and why the look differs from the shared standard
+- **design-tokens.json**: Values changed from or added to the standard, with their CSS variable names
 - **src/pages/globals.css**: Design tokens (light values in `:root`, dark overrides in `prefers-color-scheme: dark`), registered as Tailwind colors and fonts via `@theme inline`
 - **tailwind.config.js**: Custom spacing and font size scales
 - **vitest.config.mts**: Test configuration with React and native Vite `resolve.tsconfigPaths`
