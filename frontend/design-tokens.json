@@ -315,7 +315,12 @@
         "kottage-button": {
           "$type": "dimension",
           "$value": "14px",
-          "$description": "使い方: ボタン、入力欄のラベル、ナビゲーション、コードブロック。本文には使わない"
+          "$description": "使い方: ボタン、入力欄のラベル、ナビゲーション、コードブロック。本文には使わない",
+          "$extensions": {
+            "ruri-kohaku": {
+              "code-name": "text-button"
+            }
+          }
         }
       },
       "lineHeight": {
