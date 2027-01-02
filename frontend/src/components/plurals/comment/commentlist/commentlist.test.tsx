@@ -15,7 +15,11 @@ import UserRepository from '../../../../repository/user/userRepository'
 import { Comment, Comments } from '../../../../repository/openapi/generated'
 
 vi.mock('../../../../repository/entry/entryRepository', () => ({
-  default: { fetchComments: vi.fn(), setCommentHidden: vi.fn() },
+  default: {
+    fetchComments: vi.fn(),
+    setCommentHidden: vi.fn(),
+    createComment: vi.fn(),
+  },
 }))
 vi.mock('../../../../repository/user/userRepository', () => ({
   default: { current: vi.fn() },
@@ -38,6 +42,7 @@ const user = (isAdmin: boolean) => ({
 
 const fetchComments = vi.mocked(EntryRepository.fetchComments)
 const setCommentHidden = vi.mocked(EntryRepository.setCommentHidden)
+const createComment = vi.mocked(EntryRepository.createComment)
 const current = vi.mocked(UserRepository.current)
 
 function SignOutButton() {
@@ -134,6 +139,31 @@ describe('CommentList', () => {
       '変更できませんでした。',
     )
     expect(screen.getByText('非表示にする')).toBeTruthy()
+  })
+
+  test('should tell that the comment is being sent', async () => {
+    current.mockRejectedValue(new Error('401'))
+    let resolveCreate: (v: Comment) => void = () => {}
+    createComment.mockReturnValue(
+      new Promise((resolve) => {
+        resolveCreate = resolve
+      }),
+    )
+    await renderList()
+    fireEvent.change(await screen.findByLabelText('名前'), {
+      target: { value: 'name' },
+    })
+    fireEvent.change(screen.getByLabelText('本文'), {
+      target: { value: 'body' },
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByText('送信する'))
+    })
+    expect(screen.getByRole('status')).toHaveTextContent('送信中')
+    await act(async () => {
+      resolveCreate(comment(3, false))
+    })
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull())
   })
 
   test('should drop hidden comments and refetch after sign-out', async () => {

@@ -5,8 +5,14 @@ import { EntryProps } from '../../plurals/entry/entry'
 import UserContext from '../../../context/user'
 import EntryRepository from '../../../repository/entry/entryRepository'
 
+const commentList = vi.hoisted(() => ({ pending: false }))
 vi.mock('../../plurals/comment/commentlist/commentlist', () => ({
-  default: () => <></>,
+  default: () => {
+    if (commentList.pending) {
+      throw new Promise(() => {})
+    }
+    return <></>
+  },
 }))
 
 vi.mock('../../../repository/entry/entryRepository', () => ({
@@ -27,10 +33,17 @@ const deleteButton = () => screen.queryByText('削除する')
 
 afterEach(() => {
   cleanup()
+  commentList.pending = false
   vi.clearAllMocks()
 })
 
 describe('Entries', () => {
+  test('should tell that comments are loading', () => {
+    commentList.pending = true
+    render(<Entries entry={entry} />)
+    expect(screen.getByRole('status')).toHaveTextContent('読み込み中')
+  })
+
   test('should not show delete button when not signed in', () => {
     render(
       <UserContext.Provider value={{ user: null, updateUser: () => {} }}>
