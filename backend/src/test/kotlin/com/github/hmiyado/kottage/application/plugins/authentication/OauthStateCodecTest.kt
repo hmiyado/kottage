@@ -12,7 +12,6 @@ class OauthStateCodecTest :
 
         fun futureState(userId: Long? = null) =
             PreOauthState(
-                redirectUrl = "https://miyado.dev/callback",
                 userId = userId,
                 nonce = "some-nonce",
                 expiresAt = Instant.now().plusSeconds(180).toEpochMilli(),
@@ -57,7 +56,6 @@ class OauthStateCodecTest :
                 val codec = OauthStateCodec(signKey)
                 val expired =
                     PreOauthState(
-                        redirectUrl = "https://miyado.dev/callback",
                         userId = null,
                         nonce = "some-nonce",
                         expiresAt = Instant.now().minusSeconds(1).toEpochMilli(),

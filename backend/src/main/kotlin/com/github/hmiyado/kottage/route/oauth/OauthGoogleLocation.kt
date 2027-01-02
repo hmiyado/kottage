@@ -33,8 +33,6 @@ class OauthGoogleLocation(
             authenticate("oidc-google") {
                 get("/oauth/google/authorize") {
                     // Redirects to 'authorizeUrl' automatically
-                    // If there is query parameter 'redirectUrl', redirect to it after oauth.
-                    // If there is no 'redirectUrl', default redirect is set in AuthenticationOidcGoogle.kt
                 }
 
                 get("/oauth/google/callback") {
@@ -99,9 +97,9 @@ class OauthGoogleLocation(
                             }
                         }
 
-                    val redirect = preOauthState?.redirectUrl ?: oauthGoogle.defaultRedirectUrl
-                    val redirectWithResult = "$redirect?result=$result"
-                    call.respondRedirect(redirectWithResult)
+                    // The destination is fixed by configuration and never taken from the request, so that
+                    // the sign-in flow cannot be used as an open redirect.
+                    call.respondRedirect("${oauthGoogle.defaultRedirectUrl}?result=$result")
                 }
             }
         }
