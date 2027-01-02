@@ -4,6 +4,7 @@ import com.github.hmiyado.kottage.application.configuration.DevelopmentConfigura
 import com.github.hmiyado.kottage.application.configuration.MigrationConfiguration
 import com.github.hmiyado.kottage.application.plugins.CustomHeaders
 import com.github.hmiyado.kottage.application.plugins.authentication.admin
+import com.github.hmiyado.kottage.application.plugins.authentication.ensureAdmin
 import com.github.hmiyado.kottage.application.plugins.authentication.oidcGoogle
 import com.github.hmiyado.kottage.application.plugins.authentication.users
 import com.github.hmiyado.kottage.application.plugins.clientsession.clientSession
@@ -32,12 +33,12 @@ fun Application.main() {
     install(Koin) {
         initializeKoinModules(this@main.environment)
     }
-    // Migration can be run as a separate step before deploy (see CliEntrypoint's `migrate`
-    // subcommand) so it doesn't have to happen on every cold start (Lambda migration phase3).
-    // Either way the app still needs a working DB connection, so connectDatabaseWithoutMigration
-    // is used when startup migration is skipped.
+    // On Lambda, these DB writes run once per deploy (see TASK_MIGRATE) instead of on every cold
+    // start. connectDatabaseWithoutMigration doesn't open a connection, so the app can start
+    // without the DB. Keep DB access out of the rest of this function.
     if (this@main.get<MigrationConfiguration>().runOnStartup) {
         initializeDatabase(get())
+        ensureAdmin(get(), get(), get())
     } else {
         connectDatabaseWithoutMigration(get())
     }
@@ -64,7 +65,7 @@ fun Application.main() {
     statusPages()
     contentNegotiation()
     install(Authentication) {
-        admin(this@main.get(), this@main.get(), this@main.get())
+        admin(this@main.get(), this@main.get())
         users(this@main.get())
         oidcGoogle(this@main.get(), this@main.get(), this@main.get(), this@main.get(), this@main.get())
     }

@@ -123,6 +123,8 @@ kottage". The application follows a layered architecture with dependency injecti
 - Environment variables for database, OAuth, webhooks
 - Development vs Production environment handling
 - Flyway database migrations in `src/main/resources/db/migration/`
+    - Local: run on startup. Production: run by `delivery.yml` before the `live` alias switches,
+      so the previous version must keep working on the new schema. Must finish within 29 seconds.
 
 ### Testing Strategy
 
