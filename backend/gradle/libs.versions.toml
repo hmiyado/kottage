@@ -34,7 +34,6 @@ exposedJdbc = { module = "org.jetbrains.exposed:exposed-jdbc", version.ref = "ex
 exposedJavaTime = { module = "org.jetbrains.exposed:exposed-java-time", version.ref = "exposed" }
 koinKtor = { module = "io.insert-koin:koin-ktor", version.ref = "koinKtor" }
 testKoinTest = { module = "io.insert-koin:koin-test", version.ref = "koin" }
-postgreSql = { module = "org.postgresql:postgresql", version = "42.7.15" }
 mysql = { module = "com.mysql:mysql-connector-j", version = "26.10.0" }
 flyway = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
 flywayMysql = { module = "org.flywaydb:flyway-mysql", version.ref = "flyway" }
@@ -54,7 +53,7 @@ kottage = [
     # logback
     "logback",
     # ktor
-    "ktorServerNetty", "ktorTest", "ktorAuth", "ktorAutoHeadResponse", "ktorCallLogging",
+    "ktorServerNetty", "ktorAuth", "ktorAutoHeadResponse", "ktorCallLogging",
     "ktorContentNegotiation", "ktorCors", "ktorDefaultHeaders", "ktorStatusPages", "ktorSerializationJson",
     "ktorSessions", "ktorServerCsrf",
     # ktorClient
@@ -65,12 +64,12 @@ kottage = [
     "exposedCore", "exposedDao", "exposedJdbc", "exposedJavaTime",
     # koin
     "koinKtor",
-    # postgreSql, mysql, flyway
-    "postgreSql", "mysql", "flyway", "flywayMysql",
+    # mysql, flyway
+    "mysql", "flyway", "flywayMysql",
 ]
 testKottage = [
     # ktor
-    "testKtorClientMock",
+    "ktorTest", "testKtorClientMock",
     # koin
     "testKoinTest",
     # JUnit

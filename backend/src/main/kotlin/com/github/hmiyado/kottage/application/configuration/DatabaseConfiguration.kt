@@ -5,13 +5,6 @@ import io.ktor.server.config.ApplicationConfig
 sealed class DatabaseConfiguration {
     object Memory : DatabaseConfiguration()
 
-    data class Postgres(
-        val name: String,
-        val host: String,
-        val user: String,
-        val password: String,
-    ) : DatabaseConfiguration()
-
     data class MySql(
         val name: String,
         val host: String,
@@ -23,12 +16,8 @@ sealed class DatabaseConfiguration {
 
     companion object {
         fun detectConfiguration(config: ApplicationConfig?): DatabaseConfiguration {
-            val postgresProperties = DatabaseProperties.from(runCatching { config?.config("postgres") }.getOrNull())
             val mySqlProperties = DatabaseProperties.from(runCatching { config?.config("mysql") }.getOrNull())
-            return if (postgresProperties != null) {
-                val (name, host, _, user, password, _) = postgresProperties
-                Postgres(name, host, user, password)
-            } else if (mySqlProperties != null) {
+            return if (mySqlProperties != null) {
                 val (name, host, port, user, password, sslMode) = mySqlProperties
                 MySql(name, host, port, user, password, sslMode)
             } else {

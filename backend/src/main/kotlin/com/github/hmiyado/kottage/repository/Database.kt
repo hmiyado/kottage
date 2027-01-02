@@ -11,18 +11,6 @@ fun initializeDatabase(databaseConfiguration: DatabaseConfiguration) {
         DatabaseConfiguration.Memory -> {
             logger.debug("database is successfully connected to memory")
         }
-        is DatabaseConfiguration.Postgres -> {
-//            val url = "jdbc:postgresql://${databaseConfiguration.host}:5432/${databaseConfiguration.name}"
-//            Database.connect(
-//                url = url,
-//                driver = "org.postgresql.Driver",
-//                user = databaseConfiguration.user,
-//                password = databaseConfiguration.password
-//            )
-//
-//            logger.debug("database is successfully connected to postgres")
-            throw IllegalStateException("todo postgres connection")
-        }
         is DatabaseConfiguration.MySql -> {
             val migration = Migration(databaseConfiguration)
             tryConnect@ for (retryCount in 1..10) {
@@ -55,9 +43,6 @@ fun connectDatabaseWithoutMigration(databaseConfiguration: DatabaseConfiguration
     when (databaseConfiguration) {
         DatabaseConfiguration.Memory -> {
             logger.debug("database is successfully connected to memory")
-        }
-        is DatabaseConfiguration.Postgres -> {
-            throw IllegalStateException("todo postgres connection")
         }
         is DatabaseConfiguration.MySql -> {
             databaseConfiguration.connect()

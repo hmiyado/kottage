@@ -11,13 +11,6 @@ import io.ktor.server.config.MapApplicationConfig
 class DatabaseConfigurationTest : DescribeSpec() {
     init {
         describe("detectConfiguration") {
-            it("should return Postgres when there are all properties") {
-                val expected = DatabaseConfigurationParameter("name", "host", "user", "password")
-                val config = createApplicationConfig("postgres", expected)
-                val actual = DatabaseConfiguration.detectConfiguration(config)
-                actual shouldBe DatabaseConfiguration.Postgres("name", "host", "user", "password")
-            }
-
             it("should return MySql when there are all properties") {
                 val expected = DatabaseConfigurationParameter("name", "host", "user", "password")
                 val config = createApplicationConfig("mysql", expected)
@@ -25,7 +18,7 @@ class DatabaseConfigurationTest : DescribeSpec() {
                 actual shouldBe DatabaseConfiguration.MySql("name", "host", 3306, "user", "password", "DISABLED")
             }
 
-            describe("should return Memory when there are null or empty postgres properties") {
+            describe("should return Memory when there are null or empty mysql properties") {
                 withData(
                     DatabaseConfigurationParameter(null, "host", "user", "password"),
                     DatabaseConfigurationParameter("name", null, "user", "password"),
@@ -45,13 +38,12 @@ class DatabaseConfigurationTest : DescribeSpec() {
     }
 
     private data class DatabaseConfigurationParameter(
-        val postgresName: String?,
-        val postgresHost: String?,
-        val postgresUser: String?,
-        val postgresPassword: String?,
+        val name: String?,
+        val host: String?,
+        val user: String?,
+        val password: String?,
     ) : WithDataTestName {
-        override fun dataTestName(): String =
-            "(name, host, user, password)=($postgresName, $postgresHost, $postgresUser, $postgresPassword)"
+        override fun dataTestName(): String = "(name, host, user, password)=($name, $host, $user, $password)"
     }
 
     private fun createApplicationConfig(
@@ -60,10 +52,10 @@ class DatabaseConfigurationTest : DescribeSpec() {
     ): ApplicationConfig {
         val keyValues =
             listOfNotNull(
-                parameter.postgresName?.let { "name" to it },
-                parameter.postgresHost?.let { "host" to it },
-                parameter.postgresUser?.let { "user" to it },
-                parameter.postgresPassword?.let { "password" to it },
+                parameter.name?.let { "name" to it },
+                parameter.host?.let { "host" to it },
+                parameter.user?.let { "user" to it },
+                parameter.password?.let { "password" to it },
             ).map { (k, v) ->
                 "$path.$k" to v
             }
