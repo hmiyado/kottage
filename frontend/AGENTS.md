@@ -84,8 +84,7 @@ The codebase follows a hierarchical component architecture:
 ### API Integration
 
 - **OpenAPI Generated Client**: Auto-generated TypeScript client from backend spec
-- **KottageClient**: Singleton API client with CSRF protection and logging middleware
-- **Custom Middleware**: Handles CSRF tokens and request/response logging
+- **KottageClient**: Singleton API client with CSRF protection middleware
 
 ### Configuration Files
 
@@ -99,5 +98,4 @@ The codebase follows a hierarchical component architecture:
 ### Testing Strategy
 
 - **Unit Tests**: Components tested with React Testing Library
-- **API Mocking**: MSW for intercepting API calls
 - **Setup**: Global test configuration in `src/test/setupTests.tsx`
