@@ -188,6 +188,9 @@ describe('CommentList', () => {
       }),
     )
     await renderList()
+    expect(fetchComments).toHaveBeenCalledWith(1, undefined)
+    // 初回のコメント取得後に SWR が currentUser を再検証しても、サインイン済みの状態を返す
+    current.mockResolvedValue(user(true))
     await act(async () => {
       fireEvent.click(screen.getByText('sign in'))
     })
