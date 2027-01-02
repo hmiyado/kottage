@@ -21,15 +21,16 @@ val generatedSourcePath =
         .get()
         .asFile
 tasks.register("generateBuildConfig") {
+    val versionFile =
+        layout.buildDirectory
+            .file("generated/version.txt")
+            .get()
+            .asFile
     outputs.dir(generatedSourcePath)
+    outputs.file(versionFile)
     doLast {
         val template = BuildConfigTemplate.from(version.toString())
-        val file =
-            layout.buildDirectory
-                .file("generated/version.txt")
-                .get()
-                .asFile
-        file.appendText(template.version)
+        versionFile.writeText(template.version)
         template.writeKotlinFileTo(generatedSourcePath)
     }
 }
@@ -82,7 +83,10 @@ repositories {
 }
 
 val generateBuildConfig by tasks.getting(Task::class)
-val openApiGenerate by tasks.getting(Task::class)
+val openApiGenerate by tasks.getting(Task::class) {
+    // inputSpec は root.json しか監視しないため、$ref で参照する分割ファイルも入力に含める
+    inputs.dir("$rootDir/../api-spec")
+}
 // mise.toml (リポジトリルート) を Java バージョンの Single Source of Truth とする
 val miseJavaVersion = MiseVersions.readJavaMajorVersion(File(rootDir, "../mise.toml"))
 java {
