@@ -108,7 +108,7 @@ kottage". The application follows a layered architecture with dependency injecti
 **Infrastructure**:
 
 - Terraform configuration in `infra/` for AWS deployment
-- The app runs as a container image on Lambda behind API Gateway; `infra/modules/lambda-functions/kottage-log` handles logs
+- The app runs as a container image on Lambda behind API Gateway
 - Docker support with health checks
 
 **Code Generation**:
@@ -127,6 +127,4 @@ kottage". The application follows a layered architecture with dependency injecti
 ### Testing Strategy
 
 - Unit tests with Kotest and Mockk
-- E2E API tests with Karate framework
 - Separate test configurations and resources
-- Integration tests with in-memory repositories
