@@ -1,7 +1,7 @@
 import React from 'react'
 
 const baseStyle = [
-  'inline-flex items-center justify-center min-h-[40px] px-1.0',
+  'inline-flex items-center justify-center min-h-[44px] px-1.0',
   'border-1 rounded-[6px] text-button font-semibold leading-none',
   'cursor-pointer disabled:cursor-not-allowed',
   'disabled:border-border disabled:text-text-disabled',

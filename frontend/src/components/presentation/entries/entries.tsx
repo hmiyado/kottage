@@ -45,7 +45,7 @@ export default function Entries({
         <section className={styles.comments}>
           <h3 className="sentence-section-title">コメント</h3>
           <ErrorBoundary>
-            <Suspense fallback={<CommentLoading />}>
+            <Suspense fallback={<CommentLoading label="読み込み中" />}>
               <CommentList entrySerialNumber={entry.serialNumber} />
             </Suspense>
           </ErrorBoundary>

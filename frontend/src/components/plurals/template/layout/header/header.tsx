@@ -15,7 +15,10 @@ const styles = {
   ].join(' '),
   title: ['text-[1.125rem] font-bold'].join(' '),
   nav: ['flex gap-x-[8px] min-[375px]:gap-x-[20px] text-button'].join(' '),
-  link: ['hover:underline'].join(' '),
+  link: [
+    'inline-flex items-center justify-center min-w-[44px] min-h-[44px]',
+    'hover:underline',
+  ].join(' '),
 }
 
 export default function Header() {

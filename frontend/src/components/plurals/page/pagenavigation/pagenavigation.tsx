@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 const itemStyle =
-  'inline-flex items-center justify-center min-w-[40px] min-h-[40px] px-0.5'
+  'inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-0.5'
 
 const styles = {
   container: ['flex flex-wrap gap-x-0.5 gap-y-0.25 text-button'].join(' '),

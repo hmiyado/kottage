@@ -10,7 +10,10 @@ const styles = {
     'flex flex-wrap items-center content-center gap-x-[20px]',
     'min-h-[4.5rem] text-button',
   ].join(' '),
-  link: ['hover:underline'].join(' '),
+  link: [
+    'inline-flex items-center justify-center min-w-[44px] min-h-[44px]',
+    'hover:underline',
+  ].join(' '),
 }
 
 const services = [

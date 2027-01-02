@@ -95,7 +95,7 @@ export default function CommentList({
       ))}
       <div className={styles.formContainer}>
         <ErrorBoundary>
-          <Suspense fallback={<CommentLoading />}>
+          <Suspense fallback={<CommentLoading label="送信中" />}>
             <CommentForm entrySerialNumber={entrySerialNumber} />
           </Suspense>
         </ErrorBoundary>

@@ -2,8 +2,14 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import Account from './account'
 
+const userForm = vi.hoisted(() => ({ pending: false }))
 vi.mock('./userform/userform', () => ({
-  default: () => <input aria-label="ID" />,
+  default: () => {
+    if (userForm.pending) {
+      throw new Promise(() => {})
+    }
+    return <input aria-label="ID" />
+  },
 }))
 
 const avatar = () => screen.getByRole('button', { name: 'ログインフォーム' })
@@ -11,6 +17,7 @@ const field = () => screen.queryByLabelText('ID')
 
 afterEach(() => {
   cleanup()
+  userForm.pending = false
 })
 
 test('should toggle the panel with the avatar', () => {
@@ -48,4 +55,11 @@ test('should close only when the outside is pressed', () => {
 
   fireEvent.pointerDown(document.body)
   expect(field()).toBeNull()
+})
+
+test('should tell that the request is being processed', () => {
+  userForm.pending = true
+  render(<Account />)
+  fireEvent.click(avatar())
+  expect(screen.getByRole('status')).toHaveTextContent('処理中')
 })
