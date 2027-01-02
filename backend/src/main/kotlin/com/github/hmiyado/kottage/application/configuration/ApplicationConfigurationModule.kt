@@ -64,7 +64,6 @@ fun provideApplicationConfigurationModule(config: ApplicationConfig): Module =
                 when (get<DatabaseConfiguration>()) {
                     DatabaseConfiguration.Memory -> "memory"
                     is DatabaseConfiguration.MySql -> "mysql"
-                    is DatabaseConfiguration.Postgres -> "postgres"
                 }
             Health.DatabaseType(type)
         }
