@@ -15,8 +15,8 @@ data class BuildConfigTemplate(
     val buildDateTime: String,
     val commitHash: String,
 ) {
-    val version: String = "$versionPrefix-$buildDateTime"
-    val versionWithCommitHash: String = "$versionPrefix-$buildDateTime+$commitHash"
+    // Docker のタグにも使うため、タグに使えない `+` は含めない
+    val version: String = "$versionPrefix-$buildDateTime-$commitHash"
 
     fun writeKotlinFileTo(destination: File) {
         val className = "BuildConfig"
@@ -25,7 +25,7 @@ data class BuildConfigTemplate(
                 TypeSpec.objectBuilder(className)
                     .addProperty(
                         PropertySpec.builder("version", String::class, KModifier.CONST)
-                            .initializer(versionWithCommitHash.wrappedRawLiteral())
+                            .initializer(version.wrappedRawLiteral())
                             .build(),
                     )
                     .build(),
